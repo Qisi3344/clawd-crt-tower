@@ -1,5 +1,13 @@
 # 资源来源与实际落地记录
 
+ERROR 终章专用壁画由内置 imagegen 生成，运行时按 1024×768 的连续地图定位。核心机蝉、三个节点、预警与绝缘台标记由游戏按实际阶段绘制。[壁画原图](../assets/pixel/error/game/core-wall.png)
+
+<details><summary>ERROR 壁画生成提示词</summary>
+
+Use case: illustration-story. Create a single production pixel-art background plate for the final chapter of a side-scrolling 1990s CRT repair adventure. Landscape 4:3, intended 1024 x 768 pixels, orthographic straight-on elevation of an enormous dark industrial blue-screen computer cabinet. The camera shows only a 320×240 portion at a time. Compose a continuous wall, not a dollhouse. Three subtly distinct vertical zones: top-left maintenance conduits and observation glass, top-right diagnosis banks of small black monitors; middle left a blue CRT with a broken waveform, middle right recessed piston machinery; bottom center (at 50% of width and 77% of height) a memorable large, recessed concentric ceramic induction coil with a black center, as if a moth cocoon carved in steel; at its sides three braided copper, lilac and teal signal cables connect into the wall. Two bottom corners are quieter dark maintenance cabinets. Each individual 320×240 crop should read as a deliberately framed piece of chunky hand-placed 16-bit industrial pixel art with deep navy shadow and limited indigo/blue-purple/oxidized brass palette, tiny dusty cyan indicator lights, subtle environmental storytelling. No perspective floor, walkable ledges, stairs, ladders, glowing targets, foreground railings, characters, bosses, projectiles, warning beams, letters, numbers, interface or framing. The platforming and characters are drawn by the game; leave enough contrast for bright orange pixels and hazard indicators. Crisp pixel clusters, avoid dense single-pixel noise, excessive bloom, flat vector, giant text, blur or photo textures. Edge-to-edge wall art.
+
+</details>
+
 ARCHIVE（2026-11-08）：用户提供 `ARCHIVE_Asset_Pack_v1.zip` 的背景、12 类道具与概念参考。原图保留；本工程做尺寸化、选段与场景装配，远景通过内置 imagegen 清除虚构道路。[接入、来源与实际截图](ARCHIVE_ART_INTEGRATION.md)。未将其标作 Kenney / CC0 素材。
 
 更新：2026-11-08。参考规范位于项目外层 `CRT_CRAB_Code_B/`；所有“候选模型”与“实际使用资产”分开记录。

@@ -22,7 +22,11 @@ func _ready() -> void:
 
 func centers() -> Dictionary:
 	var s:=surface.size
-	return {"stick":Vector2(110,s.y-90),"jump":Vector2(s.x-76,s.y-90),"attack":Vector2(s.x-174,s.y-90),"interact":Vector2(s.x-272,s.y-90)}
+	return {
+		"stick": Vector2(110,s.y-90),
+		"jump": Vector2(s.x-76,s.y-47), "attack": Vector2(s.x-174,s.y-47),
+		"dash": Vector2(s.x-125,s.y-120), "interact": Vector2(s.x-223,s.y-120)
+	}
 
 func refresh() -> void:
 	var touch:bool=game.controls.profile=="touch"

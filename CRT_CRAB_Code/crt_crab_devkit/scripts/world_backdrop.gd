@@ -11,8 +11,11 @@ var popup_far:Texture2D
 var popup_mid:Texture2D
 var industrial_far:Texture2D
 var industrial_mid:Texture2D
+var error_wall: Texture2D
 var industrial_tint:=Color.WHITE
 func _ready() -> void:
+	if world.screen_id=="ERROR":
+		error_wall = load("res://assets/pixel/error/game/core-wall.png")
 	if world.screen_id=="ARCHIVE":
 		archive_far=load("res://assets/pixel/archive/game/far.png")
 		archive_mid=load("res://assets/pixel/archive/game/mid-continuous.png")
@@ -39,6 +42,9 @@ func _draw() -> void:
 	var palettes={"BOOT":["222c32","536e66"],"ARCHIVE":["282936","756985"],"POP-UP":["282338","69516d"],"RECYCLE":["242d32","6a7d6c"],"SIGNAL":["192e38","527d85"],"ERROR":["242337","655c8a"]}
 	var colors:Array=palettes.get(world.screen_id,palettes.BOOT)
 	draw_rect(view,Color(colors[0]))
+	if error_wall:
+		draw_texture_rect(error_wall,Rect2(Vector2.ZERO,world.world_size),false,Color(.70,.75,.84))
+		return
 	if world.screen_id in ["RECYCLE","SIGNAL"]:
 		var origin:=Vector2(80+view.position.x*.5,40+view.position.y*.15)
 		origin=origin.clamp(Vector2.ZERO,industrial_far.get_size()-view.size)

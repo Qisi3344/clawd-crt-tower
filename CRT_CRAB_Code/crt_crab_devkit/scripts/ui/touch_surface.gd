@@ -9,8 +9,9 @@ func _draw() -> void:
 	draw_line(points.stick-Vector2(42,0),points.stick+Vector2(42,0),Color("68516d"),1)
 	draw_line(points.stick-Vector2(0,42),points.stick+Vector2(0,42),Color("68516d"),1)
 	draw_circle(points.stick+host.joystick*42,25,Color("8dcabb"))
-	for action in ["jump","attack","interact"]:
+	var labels := {"jump":"跳跃","attack":"螯击","interact":"互动","dash":"闪避"}
+	for action in labels:
 		var down:bool=host.owners.values().has(action)
 		var p:Vector2=points[action]+Vector2(0,3 if down else 0)
 		draw_circle(p+Vector2(3,5),41,Color("100f19"));draw_circle(p,41,Color("68516d") if down else Color("292033"));draw_circle(p,41,Color("8dcabb") if down else Color("a88496"),false,3)
-		draw_string(font,p+Vector2(-26,7),{"jump":"跳跃","attack":"螯击","interact":"互动"}[action],HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("f4e7cf"))
+		draw_string(font,p+Vector2(-26,7),labels[action],HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("f4e7cf"))

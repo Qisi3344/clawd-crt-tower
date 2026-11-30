@@ -89,6 +89,8 @@ func _ready() -> void:
 	board.focus_next = board.get_path_to(first)
 	last.focus_next = last.get_path_to(board)
 	first.focus_previous = first.get_path_to(board)
+	for button in actions.get_children():
+		button.focus_neighbor_top = button.get_path_to(board)
 	board.grab_focus()
 
 func _action(item: String) -> void:
@@ -133,14 +135,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _board_input(event: InputEvent) -> void:
 	var grid := _grid()
-	if event is InputEventKey and event.pressed:
-		match event.keycode:
-			KEY_LEFT: cursor = maxi(cursor - 1,0)
-			KEY_RIGHT: cursor = mini(cursor + 1,grid.x*grid.y-1)
-			KEY_UP: cursor = maxi(cursor - grid.x,0)
-			KEY_DOWN: cursor = mini(cursor + grid.x,grid.x*grid.y-1)
-			KEY_ENTER,KEY_SPACE: _choose(cursor,false)
-			_: return
+	if event is InputEventKey or event is InputEventJoypadButton:
+		if event.is_action_pressed("ui_left",true): cursor = maxi(cursor - 1,0)
+		elif event.is_action_pressed("ui_right",true): cursor = mini(cursor + 1,grid.x*grid.y-1)
+		elif event.is_action_pressed("ui_up",true): cursor = maxi(cursor - grid.x,0)
+		elif event.is_action_pressed("ui_down",true):
+			if cursor >= grid.x*(grid.y-1): board.get_node(board.focus_next).grab_focus()
+			else: cursor = mini(cursor + grid.x,grid.x*grid.y-1)
+		elif event.is_action_pressed("ui_accept"): _choose(cursor,false)
+		else: return
 		board.accept_event()
 		board.queue_redraw()
 		return

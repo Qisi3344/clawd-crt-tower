@@ -243,9 +243,9 @@ func _process(delta: float) -> void:
 	mission_card.modulate.a = minf(1,mission_time/.45) if mission_done else 1.0
 	mission_step.visible = expanded
 	mission_card.reset_size()
-	dodge_label.visible = playable and game.controls.profile == "keyboard"
+	dodge_label.visible = playable
 	if playable:
-		dodge_label.text = _dodge_status(game.world.player.dash_cooldown, game.world.player.climbing, game.world.player.pushing)
+		dodge_label.text = game.controls.hint(_dodge_status(game.world.player.dash_cooldown, game.world.player.climbing, game.world.player.pushing))
 	mission_poll += delta
 	if playable and mission_poll >= 0.2:
 		mission_poll = 0.0
@@ -478,7 +478,7 @@ func _build_local_map(root: Control) -> void:
 	map_back=Button.new();map_back.text="返回闯关  M / Esc";map_back.pressed.connect(func():get_parent().toggle_local_map());col.add_child(map_back);map_panel.hide()
 
 func refresh_controls() -> void:
-	profile_button.text="操作方式："+("触屏" if get_parent().controls.profile=="touch" else "键鼠")+" · 点击切换"
+	profile_button.text="操作方式："+("触屏" if get_parent().controls.profile=="touch" else "键鼠 / 手柄")+" · 点击切换"
 	hints_toggle.set_pressed_no_signal(get_parent().controls.show_tutorial)
 	map_back.text="返回闯关" if get_parent().controls.profile=="touch" else "返回闯关  M / Esc"
 

@@ -81,6 +81,9 @@ func _ready() -> void:
 	if test_mode and DisplayServer.get_name()=="headless": audio.enabled = false
 	hud = GameHUD.new()
 	add_child(hud)
+	controls.input_hint_changed.connect(func():
+		if is_instance_valid(world) and world.enabled: hud.set_prompt(world.last_prompt)
+	)
 	touch_controls=TouchControls.new();touch_controls.game=self;add_child(touch_controls)
 	hud.gacha_requested.connect(open_gacha)
 	hud.pause_changed.connect(func(_v: bool): _control_state())
@@ -213,7 +216,7 @@ func change_profile(value: String) -> bool:
 		world.last_prompt="";hud.set_prompt("")
 		if not save.data.tutorial.mode_hint_seen.get(value,false):
 			save.data.tutorial.mode_hint_seen[value]=true
-			hud.show_message("左侧摇杆移动，右侧跳跃 / 螯击 / 互动。按住互动配合摇杆推拉。" if value=="touch" else "已切回键鼠，操作指南可从暂停查看。")
+			hud.show_message("左手移动，右手点闪避。按住互动配合摇杆推拉。" if value=="touch" else "已切回键鼠 / 手柄，操作指南可从暂停查看。")
 	_control_state();_checkpoint()
 	return true
 
@@ -796,7 +799,12 @@ func _input_map() -> void:
 	var mouse := InputEventMouseButton.new()
 	mouse.button_index = MOUSE_BUTTON_LEFT
 	# Left click is admitted only through unhandled input, after GUI consumption.
-	var buttons := {"jump":JOY_BUTTON_A,"attack":JOY_BUTTON_X,"interact":JOY_BUTTON_Y,"reset_puzzle":JOY_BUTTON_LEFT_STICK,"overview":JOY_BUTTON_BACK,"pause":JOY_BUTTON_START}
+	var buttons := {
+		"ui_accept": JOY_BUTTON_A, "ui_cancel": JOY_BUTTON_B,
+		"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "interact": JOY_BUTTON_Y,
+		"dash": JOY_BUTTON_RIGHT_SHOULDER, "reset_puzzle": JOY_BUTTON_LEFT_STICK,
+		"overview": JOY_BUTTON_BACK, "pause": JOY_BUTTON_START
+	}
 	for action in buttons:
 		var event:=InputEventJoypadButton.new();event.button_index=buttons[action];InputMap.action_add_event(action,event)
 	for action in ["move_left","move_right","move_up","move_down"]:

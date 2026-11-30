@@ -38,6 +38,15 @@ func just_pressed(action: String) -> bool:
 func release_all() -> void:
 	sources.clear();edges.clear();mouse_attack=false
 
+func _input(event: InputEvent) -> void:
+	if profile.profile != "keyboard": return
+	if event is InputEventJoypadButton and event.pressed:
+		profile.using_gamepad = true
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.25:
+		profile.using_gamepad = true
+	elif (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed():
+		profile.using_gamepad = false
+
 func _unhandled_input(event: InputEvent) -> void:
 	if allowed and profile.profile=="keyboard" and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		mouse_attack=true;get_viewport().set_input_as_handled()

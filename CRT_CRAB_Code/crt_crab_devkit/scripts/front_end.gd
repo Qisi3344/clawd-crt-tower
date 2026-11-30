@@ -109,7 +109,7 @@ func show_page(value: String) -> void:
 		_button("宠物扭蛋",game.open_gacha)
 		_button("更换服装",func(): return_focus="更换服装"; show_page("wardrobe"))
 		_button("游戏设置",func(): return_focus="游戏设置"; show_page("settings"))
-		_label("操作方式："+("触屏" if game.controls.profile=="touch" else "键鼠") if game.controls.chosen else "首次冒险时选择操作方式",16)
+		_label("操作方式："+("触屏" if game.controls.profile=="touch" else "键鼠 / 手柄") if game.controls.chosen else "首次冒险时选择操作方式",16)
 		_button("退出游戏",game._quit)
 		if game.save.status not in ["valid","missing"]: _label("原存档暂不可继续，已停止自动覆盖。",18,Color("ea5985"))
 	elif value=="wardrobe":
@@ -170,7 +170,7 @@ func show_page(value: String) -> void:
 		_label("选择操作方式",28,Color("e89aaa"))
 		_label("之后可在设置里切换；手机请横屏游玩。",18)
 		for mode in ["keyboard","touch"]:
-			_button(("▶ " if selected_profile==mode else "")+("键盘 + 鼠标" if mode=="keyboard" else "触屏操作"),func():selected_profile=mode;show_page("controls"))
+			_button(("▶ " if selected_profile==mode else "")+("键鼠 / 手柄" if mode=="keyboard" else "触屏操作"),func():selected_profile=mode;show_page("controls"))
 		_button("确认并开始冒险" if pending_adventure>=0 else "应用操作方式",func():
 			if not game.change_profile(selected_profile): message="操作设置未保存，请检查存储空间。";show_page("controls");return
 			if pending_adventure>=0:

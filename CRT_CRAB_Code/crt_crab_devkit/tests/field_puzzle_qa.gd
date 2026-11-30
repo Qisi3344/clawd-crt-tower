@@ -200,6 +200,12 @@ func enemy_and_assist_checks() -> void:
 	assist.finished.connect(func(solved): completions.append(solved))
 	add_child(assist)
 	await frames(3)
+	for binding in [JOY_BUTTON_A,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_A]:
+		for down in [true,false]:
+			var pad := InputEventJoypadButton.new()
+			pad.button_index=binding;pad.pressed=down
+			get_viewport().push_input(pad,true)
+	check("controller can select and connect adjacent terminal sockets",assist.routes[0]==[0,1])
 	button_press(assist,"辅助完成")
 	button_press(assist,"辅助完成")
 	check("assisted completion resolves once",completions==[true])

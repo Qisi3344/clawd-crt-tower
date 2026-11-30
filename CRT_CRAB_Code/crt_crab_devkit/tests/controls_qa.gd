@@ -7,7 +7,11 @@ func _run() -> void:
 	await frames(15)
 	game.controls.chosen=false
 	var before:Dictionary=game.save.data.duplicate(true)
-	await activate(button("开始游戏"))
+	button("开始游戏").grab_focus()
+	for down in [true,false]:
+		var confirm := InputEventJoypadButton.new()
+		confirm.button_index=JOY_BUTTON_A;confirm.pressed=down
+		get_viewport().push_input(confirm,true);await frames(2)
 	check("Start asks for two profiles before initializing adventure",game.front_end.page=="controls" and not game.save.data.started and game.world==null)
 	await capture("controls-choice")
 	await activate(button("返回"))
@@ -34,6 +38,9 @@ func _run() -> void:
 	check("two fingers move and jump the real crab",game.world.player.position.x>x+8 and game.world.player.velocity.y<0)
 	await touch(2,points.jump,false)
 	check("releasing jump preserves the moving finger",game.input_router.pressed("move_right"))
+	await touch(4,points.dash,true)
+	check("right thumb dodges while the left thumb keeps steering",game.world.player.dash_time>0 and game.input_router.pressed("move_right") and game.hud.dodge_label.text.contains("冷却"))
+	await touch(4,points.dash,false)
 	await touch(3,points.interact,true)
 	await touch(1,points.stick,false)
 	check("releasing joystick preserves held interaction",not game.input_router.pressed("move_right") and game.input_router.pressed("interact"))
@@ -59,7 +66,21 @@ func _run() -> void:
 	game.director.focus(game._device(game.active_id),true)
 	check("all six touch CRT screens fit between HUD and thumb controls",framed)
 	await capture("controls-landscape-fit")
-	game.change_profile("keyboard");game.toggle_local_map();await frames(2)
+	game.change_profile("keyboard");await frames(60)
+	var shoulder := InputEventJoypadButton.new()
+	shoulder.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	shoulder.pressed = true
+	Input.parse_input_event(shoulder);await frames(3)
+	check("right shoulder starts the real dodge",game.world.player.dash_time>0)
+	shoulder = shoulder.duplicate();shoulder.pressed=false
+	Input.parse_input_event(shoulder);await frames(60)
+	check("controller dodge hint follows the active input",game.hud.dodge_label.text.contains("RB / R1"))
+	var key := InputEventKey.new()
+	key.physical_keycode=KEY_SHIFT;key.pressed=true
+	Input.parse_input_event(key);await frames(3)
+	check("switching back to Shift dodges without changing the saved profile",game.world.player.dash_time>0 and not game.controls.using_gamepad)
+	key=key.duplicate();key.pressed=false;Input.parse_input_event(key)
+	game.toggle_local_map();await frames(2)
 	check("local map freezes play separately from CRT array",game.hud.map_open and not game.world.enabled and not game.director.overview)
 	await capture("controls-local-map")
 	game.hud.set_paused(true);await frames(2)

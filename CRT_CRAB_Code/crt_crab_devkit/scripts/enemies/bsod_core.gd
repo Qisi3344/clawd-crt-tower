@@ -101,15 +101,27 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO,15,Color("b2b6c2"));draw_circle(Vector2.ZERO,9,green if stage>=3 else red)
 	for x in [-9,9]: draw_rect(Rect2(x-3,-24,6,6),green if stage==4 else Color("e6d48b"))
 	var font:=preload("res://assets/fonts/fusion-pixel.otf")
+	draw_rect(Rect2(-94,-62,183,16),ink)
 	draw_string(font,Vector2(-90,-49),"BSOD CICADA / "+("REPAIRED" if stage==4 else ("SHIELD %d / 3"%(3-stage) if stage<3 else "CORE EXPOSED")),HORIZONTAL_ALIGNMENT_LEFT,-1,12,green if stage>=3 else Color("c7bdd6"))
-	for i in range(3): draw_circle(Vector2(-20+i*20,44),4,green if stage>i else red)
+	for i in range(3):
+		var x := -30+i*23
+		draw_rect(Rect2(x,36,20,14),ink)
+		draw_string(font,Vector2(x+2,47),["A","B","C"][i],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color.WHITE)
+		draw_circle(Vector2(x+15,43),3,green if stage>i else red)
 	if stage==1:
 		draw_line(Vector2(-32,32),Vector2(-32,96),Color("54cfc344"),1)
 		draw_rect(Rect2(-40,88,16,16),red,false,2)
 	if stage==2:
 		var cue:=fmod(clock,3.0)<.9
+		# These two raised ledges meet the pulse's safe-height check.
+		for x in [-208,48]:
+			draw_rect(Rect2(x,72,64,3),green)
+			for stripe in range(x+4,x+64,8): draw_line(Vector2(stripe,73),Vector2(stripe+2,72),ink,1)
 		draw_line(Vector2(-140,111),Vector2(66,111),Color("efcd7966") if cue else Color("ed839c99"),1 if cue else 3)
-		draw_string(font,Vector2(-120,66),"PULSE IN .9s / INSULATE" if cue else "REVERSE PULSE",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("efcd79"))
+		var warning := "脉冲预警 · 上绝缘台" if cue else "反接脉冲"
+		var width := font.get_string_size(warning,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
+		draw_rect(Rect2(-123,54,width+6,15),ink)
+		draw_string(font,Vector2(-120,66),warning,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("efcd79"))
 	if stage>=3:
 		draw_rect(Rect2(-12,102,24,18),ink)
 		draw_rect(Rect2(-8,105,16,10),green,false,2)

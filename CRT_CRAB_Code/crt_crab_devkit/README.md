@@ -20,7 +20,9 @@ ARCHIVE 已接入用户素材包的三层柜墙、远景与 12 类道具；[实�
 
 ## 开始游戏
 
-[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.11.30/CRT-Crab-Tower-Windows-x64.zip)，完整解压后双击 **CRT-Crab-Tower.exe**。试玩包自带运行时。首次进入主菜单可开始冒险、换装或抽宠物。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
+三条可回访支路已开放。服装可从主菜单「更换服装」装备。[入口、实机图、参考与后续清单](docs/CHAPTER_WORKSHOPS.md)。
+
+[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.01/CRT-Crab-Tower-Windows-x64.zip)，完整解压后双击 **CRT-Crab-Tower.exe**。试玩包自带运行时。首次进入主菜单可开始冒险、换装或抽宠物。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
 
 从源码运行可用 Godot 4.7.2 打开 `project.godot` 后按 F5，或运行 `tools/setup.ps1` 后双击 `PLAY.cmd`。安装同版本官方导出模板后，可在 Godot 的“项目 → 导出”中选择 **Windows Desktop** 重新导出。分发时将 EXE、同名 PCK 和许可文本一起打包。
 

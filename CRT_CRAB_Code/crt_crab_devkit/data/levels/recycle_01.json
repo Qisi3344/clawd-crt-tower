@@ -394,6 +394,7 @@
     },
     {
       "id": "workwear_case",
+      "outfit_station": true,
       "type": "spool_case",
       "position": [
         275,

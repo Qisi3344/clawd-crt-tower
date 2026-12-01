@@ -358,6 +358,7 @@
     },
     {
       "id": "water_dial_a",
+      "outfit_station": true,
       "type": "wave_dial",
       "position": [
         263,

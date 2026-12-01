@@ -474,7 +474,9 @@ func _build_local_map(root: Control) -> void:
 	map_panel=_panel(Color("292033f5"));map_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);map_panel.offset_left=30;map_panel.offset_right=-30;map_panel.offset_top=85;map_panel.offset_bottom=-25;root.add_child(map_panel)
 	var col:=VBoxContainer.new();map_panel.add_child(col);col.add_child(_label("关卡内部地图 · 已探索区域",24,Color("e89aaa")))
 	map_view=LocalMapView.new();map_view.size_flags_vertical=Control.SIZE_EXPAND_FILL;col.add_child(map_view)
-	col.add_child(_label("粉点：当前位置   青方块：已开宝箱   通路：青色通行 / 金色条件门",16))
+	var legend:=_label("粉点 你　方块 宝箱　通路 青色通行 / 金色条件门　衣架 待领 / 带勾已领",16)
+	legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(legend)
 	map_back=Button.new();map_back.text="返回闯关  M / Esc";map_back.pressed.connect(func():get_parent().toggle_local_map());col.add_child(map_back);map_panel.hide()
 
 func refresh_controls() -> void:

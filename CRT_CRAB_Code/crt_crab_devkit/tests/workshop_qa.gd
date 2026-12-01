@@ -18,6 +18,9 @@ func _run() -> void:
 	check("chapter entrance loads from the current level catalog",is_instance_valid(game.world))
 	if failed: finish(); return
 	check("locked workshop gear cannot be equipped",not game.save.equip("mecha_crab") and not game.save.equip("lightning_crab") and not game.save.equip("music_crab"))
+	game.toggle_local_map()
+	check("unseen workshop stays hidden on the local map",game.hud.map_view.outfit_stations().is_empty())
+	game.toggle_local_map()
 	await walk_to(80)
 	await press("move_up",272)
 	await walk_to(125)
@@ -25,6 +28,10 @@ func _run() -> void:
 	if failed: finish(); return
 	var spool: MechanicalAnimal = game.world.mechanisms.animals.filter(func(a):return is_instance_valid(a) and a.species=="spool")[0]
 	await walk_to(169)
+	game.toggle_local_map()
+	var stations: Array[Dictionary]=game.hud.map_view.outfit_stations()
+	check("seen unclaimed hoist station appears on the map",stations.size()==1 and stations[0].id=="workwear_case" and not game.world.flags.get(stations[0].flag,false))
+	game.toggle_local_map()
 	check("spool gives a directional warning before contact",spool.phase in ["cue","roll"] and spool.facing<0)
 	if visual: await snap_screen("workshop-spool-cue")
 	Input.action_press("move_right")
@@ -38,6 +45,10 @@ func _run() -> void:
 	check("shell physically strikes latch and grants mecha once",game.save.data.flags.get("recycle_spool_released",false) and game.save.data.wardrobe.owned.count("mecha_crab")==1)
 	check("optional hoist leaves main reconstruction incomplete",not game.save.data.flags.get("message_packet_restored",false))
 	check("unlock feedback appears over nearby prompts",game.hud.toast_label.text.contains("机甲小蟹") and game.hud.notice_priority>=80)
+	game.toggle_local_map()
+	stations=game.hud.map_view.outfit_stations()
+	check("claimed map station follows the saved reward flag",stations.size()==1 and game.world.flags.get(stations[0].flag,false))
+	game.toggle_local_map()
 	if failed: finish(); return
 	await walk_to(309)
 	await frames(80)

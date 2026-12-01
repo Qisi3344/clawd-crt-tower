@@ -401,6 +401,7 @@
     },
     {
       "id": "master_tape",
+      "outfit_station": true,
       "type": "receiver",
       "position": [
         240,

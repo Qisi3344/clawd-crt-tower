@@ -2,6 +2,17 @@ class_name LocalMapView
 extends Control
 var world: SideWorld
 func _ready() -> void: custom_minimum_size=Vector2(500,260);mouse_filter=Control.MOUSE_FILTER_IGNORE
+
+func outfit_stations() -> Array[Dictionary]:
+	var stations: Array[Dictionary]=[]
+	if not is_instance_valid(world): return stations
+	var cells:Array=world.state.get("explored_cells",[])
+	for entry in world.definition.get("mechanisms",[]):
+		if not entry.get("outfit_station",false): continue
+		var p:=SideWorld.point(entry.position)
+		if cells.has("%d:%d"%[floori(p.x/80),floori(p.y/80)]): stations.append(entry)
+	return stations
+
 func _draw() -> void:
 	if not is_instance_valid(world): return
 	var scale_factor:=minf((size.x-36)/world.world_size.x,(size.y-36)/world.world_size.y)
@@ -32,5 +43,16 @@ func _draw() -> void:
 		var p:=offset+SideWorld.point(connection.position)*scale_factor
 		var open:bool=str(connection.get("requires","")).is_empty() or world.flags.get(connection.requires,false)
 		draw_circle(p,3,Color("8dcabb") if open else Color("efcd9c"))
+	for station in outfit_stations():
+		var p:=offset+SideWorld.point(station.position)*scale_factor
+		# Lift the hanger above the walkway so the player dot does not cover it.
+		var pin:=p-Vector2(0,15)
+		var earned:bool=world.flags.get(station.flag,false)
+		var tint:=Color("8dcabb") if earned else Color("efcd79")
+		draw_line(pin+Vector2(0,4),p,Color("726773"),1)
+		draw_rect(Rect2(pin-Vector2(10,8),Vector2(20,15)),Color("202335"))
+		draw_polyline(PackedVector2Array([pin+Vector2(-7,3),pin-Vector2(0,2),pin+Vector2(7,3),pin+Vector2(-7,3)]),tint,2)
+		draw_arc(pin-Vector2(0,4),2,PI,TAU+PI/2,6,tint,1)
+		if earned: draw_polyline(PackedVector2Array([pin+Vector2(4,-5),pin+Vector2(6,-3),pin+Vector2(10,-7)]),tint,2)
 	var player:=offset+world.player.position*scale_factor
 	draw_circle(player,5,Color("e89aaa"));draw_circle(player,8,Color("f4e7cf"),false,1)

@@ -144,6 +144,7 @@ func _ready() -> void:
 			var script_path:="res://tests/story_qa.gd" if "--story-qa" in OS.get_cmdline_user_args() else "res://tests/stage2_qa.gd"
 			if "--controls-qa" in OS.get_cmdline_user_args(): script_path="res://tests/controls_qa.gd"
 			if "--skins-qa" in OS.get_cmdline_user_args(): script_path="res://tests/skin_drafts_qa.gd"
+			if "--workshop-qa" in OS.get_cmdline_user_args(): script_path="res://tests/workshop_qa.gd"
 			harness.set_script(load(script_path))
 			add_child(harness)
 
@@ -434,6 +435,7 @@ func _load_world(id: String, spawn_id: String = "", requested_room: String = "")
 	world._snap_camera(true)
 	world.puzzle_requested.connect(_open_field_puzzle)
 	world.message.connect(hud.show_message)
+	world.puzzle_feedback.connect(func(text: String): hud.show_message(text,80))
 	world.prompt_changed.connect(hud.set_prompt)
 	world.learning_event.connect(tutorial.observe)
 	world.travel_requested.connect(_travel)
@@ -733,7 +735,7 @@ func _control_state() -> void:
 	if is_instance_valid(touch_controls): touch_controls.refresh()
 
 func _progress() -> void:
-	if save.data.collected.has("archive_hidden") and not save.data.wardrobe.owned.has("glitch_crab"): save.data.wardrobe.owned.append("glitch_crab")
+	Cosmetics.grant_earned(save.data)
 	WorldProgress.synchronize(save.data,manifest)
 	hud.update_progress(active_id,save.data)
 	for device in devices:

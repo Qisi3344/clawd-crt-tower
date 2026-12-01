@@ -45,9 +45,10 @@ static func migrate(parsed: Dictionary) -> Dictionary:
 	if raw is Array:
 		for id in raw:
 			if id is String and Cosmetics.valid(id) and not owned.has(id): owned.append(id)
-	if result.collected.has("archive_hidden") and not owned.has("glitch_crab"): owned.append("glitch_crab")
 	var equipped = result.wardrobe.get("equipped","classic_orange")
-	result.wardrobe = {"owned":owned,"equipped":equipped if owned.has(equipped) else "classic_orange"}
+	result.wardrobe = {"owned":owned,"equipped":"classic_orange"}
+	Cosmetics.grant_earned(result)
+	if owned.has(equipped): result.wardrobe.equipped=equipped
 	for field in ["screen_unlocked","screen_unlock_seen","screen_repaired"]:
 		for key in result[field].keys():
 			if key not in SCREENS or not result[field][key] is bool: result[field].erase(key)

@@ -21,6 +21,21 @@
     "id": "glitch_crab",
     "name": "故障蟹",
     "price": 0,
-    "condition": "archive_hidden"
+    "condition": "archive_hidden",
+    "hint": "在档案区打开隐藏宝箱。"
+  },
+  {
+    "id": "mecha_crab",
+    "name": "机甲小蟹",
+    "price": 0,
+    "condition": "recycle_spool_released",
+    "hint": "去回收区，从分拣大厅左梯上到卷盘工位，借卷盘蟹撞开工装箱。"
+  },
+  {
+    "id": "lightning_crab",
+    "name": "闪电小蟹",
+    "price": 0,
+    "condition": "signal_wave_matched",
+    "hint": "去信号区，从诊断台左梯下到绝缘水道，调准两台示波器。"
   }
 ]

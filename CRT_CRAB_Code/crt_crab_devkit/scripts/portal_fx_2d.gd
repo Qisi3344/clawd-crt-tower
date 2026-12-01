@@ -9,10 +9,13 @@ var pixels: Array[Dictionary] = []
 func configure(sprite: Sprite2D) -> void:
 	var frame := sprite.texture as AtlasTexture
 	var image := frame.atlas.get_image().get_region(frame.region)
-	for y in range(0,32,2):
-		for x in range(0,32,2):
+	var center := Vector2(image.get_size())/2
+	for y in range(0,image.get_height(),2):
+		for x in range(0,image.get_width(),2):
 			var color := image.get_pixel(x,y)
-			if color.a>0.5: pixels.append({"p":Vector2(x-16,y-16),"color":color})
+			var p := Vector2(x,y)-center
+			if sprite.flip_h: p.x=-p.x-2
+			if color.a>0.5: pixels.append({"p":p,"color":color})
 
 func _draw() -> void:
 	var t := 1-progress if entering else progress

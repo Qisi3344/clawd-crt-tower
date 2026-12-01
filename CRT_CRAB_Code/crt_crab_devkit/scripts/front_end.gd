@@ -115,12 +115,15 @@ func show_page(value: String) -> void:
 	elif value=="wardrobe":
 		_inventory()
 		_button("第一弹试衣间 · 八款示范",func():show_page("skin_studio"))
+		var holder := CenterContainer.new()
+		holder.custom_minimum_size.y=160
+		column.add_child(holder)
 		preview = TextureRect.new()
-		preview.custom_minimum_size = Vector2(160,160)
+		preview.custom_minimum_size = Cosmetics.frame(selected,0).get_size()*4
 		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		column.add_child(preview)
+		holder.add_child(preview)
 		var modes := HBoxContainer.new()
 		column.add_child(modes)
 		for entry in [["待机",0],["走动",1],["钳击",3]]:
@@ -128,7 +131,7 @@ func show_page(value: String) -> void:
 		var freeze := CheckButton.new();freeze.text="暂停预览";freeze.button_pressed=preview_paused;freeze.toggled.connect(func(v): preview_paused=v);modes.add_child(freeze)
 		for item in Cosmetics.catalog():
 			var owned: bool = game.save.data.wardrobe.owned.has(item.id)
-			var state := "已装备" if game.save.data.wardrobe.equipped==item.id else ("已拥有" if owned else ("%d 晶体"%int(item.price) if item.condition=="purchase" else "隐藏数据尚未找到"))
+			var state := "已装备" if game.save.data.wardrobe.equipped==item.id else ("已拥有" if owned else ("%d 晶体"%int(item.price) if item.condition=="purchase" else "探索解锁"))
 			_button(("▶ " if item.id==selected else "")+item.name+" · "+state,func(): selected=item.id; show_page("wardrobe"))
 		var item: Dictionary = Cosmetics.catalog().filter(func(c): return c.id==selected)[0]
 		if game.save.data.wardrobe.owned.has(selected):
@@ -138,7 +141,7 @@ func show_page(value: String) -> void:
 			equip.disabled = game.save.data.wardrobe.equipped==selected
 		elif item.condition=="purchase":
 			_button("解锁 · %d 晶体"%int(item.price),func(): _ask("花费 %d 晶体解锁%s？购买后可另行装备。"%[int(item.price),item.name],func(): message=game.save.purchase(selected);game.audio.play("purchase" if game.save.data.wardrobe.owned.has(selected) else "error");show_page("wardrobe")))
-		else: _label("隐藏数据尚未找到",18)
+		else: _label(str(item.get("hint","隐藏数据尚未找到")),18)
 		_button("返回主菜单",func(): show_page("title"))
 	elif value=="settings":
 		_label("游戏设置",24,Color("86bdb4"))

@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 func candidates() -> Array[Dictionary]:
 	var list: Array[Dictionary]=[]
 	for entry in entries:
-		if entry.type in ["puzzle","reflector","conveyor","magnet","stop","pulse","assembly","repair","insulator","inspect","diagnostic"]:
+		if entry.type in ["puzzle","reflector","conveyor","magnet","stop","pulse","assembly","repair","insulator","inspect","diagnostic","spool_case","wave_dial"]:
 			list.append({"type":"mechanism","position":entry.get("control",entry.position),"object":entry,"prompt":"E  "+mechanism_prompt(entry)})
 	if is_instance_valid(boss): list.append_array(boss.candidates())
 	return list
@@ -92,6 +92,24 @@ func interact(entry: Dictionary) -> void:
 			return
 		"inspect","diagnostic":
 			world.message.emit(inspect_message(entry))
+		"spool_case":
+			if world.flags.get(entry.flag,false): world.puzzle_feedback.emit("机甲小蟹已收入衣橱。")
+			else: world.puzzle_feedback.emit("朝箱子出螯，把卷盘蟹打向卡扣。蟹被击坏时可复位本区。")
+		"wave_dial":
+			if world.flags.get(entry.flag,false):
+				world.puzzle_feedback.emit("双路同频 · 闪电小蟹已收入衣橱。")
+				return
+			switches[id]=(int(switches.get(id,0))+1)%3
+			var tuned:=true
+			for dial in entries:
+				if dial.type=="wave_dial" and dial.flag==entry.flag and int(switches.get(dial.id,0))!=int(dial.reference_wave): tuned=false
+			if tuned:
+				latch(str(entry.flag))
+				world.pickup_burst(SideWorld.point(entry.position)-Vector2(0,26))
+				world.puzzle_feedback.emit("双路同频！获得闪电小蟹 · 主菜单「更换服装」可装备")
+			else:
+				world.sound_requested.emit("select")
+				world.puzzle_feedback.emit("上下两行要相同 · "+str(entry.label)+(" 已对准，去另一台" if int(switches[id])==int(entry.reference_wave) else " 继续调节"))
 		"reflector":
 			switches[id]=(int(switches.get(id,0))+1)%3
 			world.sound_requested.emit("select")
@@ -121,6 +139,8 @@ func mechanism_prompt(entry: Dictionary) -> String:
 	var label:=str(entry.get("label","操作机关"))
 	var id:=str(entry.id)
 	match str(entry.type):
+		"spool_case": return "查看工装箱" if world.flags.get(entry.flag,false) else "检查卷盘卡扣"
+		"wave_dial": return str(entry.label)+(" · 已锁定" if world.flags.get(entry.flag,false) else " · 切换下方波形")
 		"puzzle": return label+(" [已接通]" if world.flags.get(entry.flag,false) else "")
 		"reflector": return label+" ["+["↑","↓","←"][int(switches.get(id,0))%3]+"]"
 		"conveyor": return label+(" [← 向左]" if switches.get(id,false) else " [→ 向右]")
@@ -201,6 +221,18 @@ func owl_impact(p: Vector2) -> void:
 	for entry in entries:
 		if entry.type=="break_panel" and SideWorld.point(entry.position).distance_to(p)<30: latch(str(entry.flag))
 
+func spool_impact(id: String, p: Vector2) -> bool:
+	for entry in entries:
+		if entry.type!="spool_case" or entry.id!=id or world.flags.get(entry.flag,false): continue
+		var latch_pos:=SideWorld.point(entry.position)
+		if absf(latch_pos.x-p.x)<14 and absf(latch_pos.y-p.y)<12:
+			latch(str(entry.flag))
+			world.pickup_burst(latch_pos-Vector2(0,18))
+			world.learning_event.emit("spool_case")
+			world.puzzle_feedback.emit("卷盘撞开了工装箱！获得机甲小蟹 · 主菜单「更换服装」可装备")
+			return true
+	return false
+
 func attack() -> void:
 	var p:=world.player.position-Vector2(0,8)
 	for animal in animals:
@@ -246,6 +278,47 @@ func _draw() -> void:
 		var p:=SideWorld.point(entry.position)
 		var on: bool=bool(switches.get(entry.id,entry.get("on",false)))
 		match str(entry.type):
+			"spool_case":
+				var opened: bool=world.flags.get(entry.flag,false)
+				var steel:=Color("85969b")
+				# The crane rail ends directly over the latch the shell must strike.
+				draw_rect(Rect2(p-Vector2(102,66),Vector2(126,6)),ink)
+				draw_line(p-Vector2(102,64),p+Vector2(24,-64),steel,2)
+				for x in [-92,-64,-36,-8,14]:
+					draw_line(p+Vector2(x,-65),p+Vector2(x+5,-61),gold,2)
+				draw_rect(Rect2(p-Vector2(9,62),Vector2(18,8)),steel)
+				var hook_y:float=-48 if opened else -30
+				draw_line(p-Vector2(0,54),p+Vector2(0,hook_y),steel,2)
+				draw_arc(p+Vector2(3,hook_y),4,0,PI,8,gold,2)
+				draw_rect(Rect2(p-Vector2(15,21),Vector2(31,21)),ink)
+				draw_rect(Rect2(p-Vector2(11,17),Vector2(23,14)),Color("84654d"))
+				draw_rect(Rect2(p-Vector2(15,31 if opened else 22),Vector2(31,5)),green if opened else gold)
+				for x in [-11,11]:
+					draw_line(p+Vector2(x,-17),p+Vector2(x,-2),steel,2)
+					draw_rect(Rect2(p+Vector2(x-1,-3),Vector2(3,2)),ink)
+				if opened:
+					draw_rect(Rect2(p-Vector2(8,24),Vector2(16,12)),Color("344856"))
+					draw_polyline(PackedVector2Array([p+Vector2(-6,-16),p+Vector2(-2,-20),p+Vector2(2,-20),p+Vector2(6,-16),p+Vector2(-6,-16)]),green,1)
+				else:
+					draw_polyline(PackedVector2Array([p+Vector2(-5,-15),p+Vector2(1,-10),p+Vector2(-5,-6)]),gold,2)
+				draw_rect(Rect2(p-Vector2(16,13),Vector2(5,8)),green if opened else gold)
+			"wave_dial":
+				var locked:bool=world.flags.get(entry.flag,false)
+				var target:int=int(entry.reference_wave)
+				var value:int=target if locked else int(switches.get(entry.id,0))
+				draw_line(p-Vector2(0,70),p-Vector2(0,44),Color("7595a7"),1)
+				for y in [-61,-56,-51]: draw_rect(Rect2(p+Vector2(-4,y),Vector2(9,2)),Color("98bab9"))
+				draw_rect(Rect2(p-Vector2(23,46),Vector2(46,39)),ink)
+				draw_rect(Rect2(p-Vector2(21,44),Vector2(42,35)),Color("657e91"),false,2)
+				draw_rect(Rect2(p-Vector2(18,41),Vector2(36,27)),Color("102b36"))
+				draw_line(p+Vector2(-16,-28),p+Vector2(16,-28),Color("355363"),1)
+				draw_wave(p+Vector2(-13,-35),target,gold)
+				draw_wave(p+Vector2(-13,-22),value,green)
+				for x in [-20,19]: draw_rect(Rect2(p+Vector2(x,-43),Vector2(2,2)),Color("adbfba"))
+				draw_rect(Rect2(p-Vector2(12,8),Vector2(24,8)),ink)
+				draw_rect(Rect2(p-Vector2(9,6),Vector2(13,2)),green if value==target else gold)
+				draw_circle(p+Vector2(11,-11),2,green if value==target else gold)
+				if locked: draw_polyline(PackedVector2Array([p+Vector2(6,-5),p+Vector2(8,-3),p+Vector2(12,-7)]),green,1)
 			"popup_panel":
 				var active:bool=not world.flags.get(entry.get("disabled_by",""),false) and fmod(clock,3.2)>=.7 and fmod(clock,3.2)<1.5
 				var warning:bool=not world.flags.get(entry.get("disabled_by",""),false) and fmod(clock,3.2)<.7
@@ -319,3 +392,13 @@ func _draw() -> void:
 				draw_rect(Rect2(p-Vector2(8,16),Vector2(16,16)),ink)
 				draw_rect(Rect2(p-Vector2(6,14),Vector2(12,10)),green if on else gold,false,2)
 				draw_line(p-Vector2(4,6),p+Vector2(4,-6),gold)
+
+func draw_wave(p: Vector2, shape: int, color: Color) -> void:
+	var points:=PackedVector2Array()
+	for x in range(27):
+		var t:=x%12
+		var y:=0
+		if shape==1: y=-3 if t<6 else 3
+		if shape==2: y=absi(t-6)-3
+		points.append(p+Vector2(x,y))
+	draw_polyline(points,color,1)

@@ -355,6 +355,28 @@
         "signal_local_c"
       ],
       "hint": "A 在左上真实源，B 保存蜂桥旁路，C 在第二层光纤；总线只读取当前上游输入。"
+    },
+    {
+      "id": "water_dial_a",
+      "type": "wave_dial",
+      "position": [
+        263,
+        688
+      ],
+      "reference_wave": 2,
+      "flag": "signal_wave_matched",
+      "label": "调谐台一"
+    },
+    {
+      "id": "water_dial_b",
+      "type": "wave_dial",
+      "position": [
+        337,
+        688
+      ],
+      "reference_wave": 1,
+      "flag": "signal_wave_matched",
+      "label": "调谐台二"
     }
   ],
   "animals": [
@@ -396,6 +418,15 @@
       "range": 40,
       "flag": "signal_eel_coil",
       "legacy_room": "relay"
+    },
+    {
+      "id": "water_echo_bat",
+      "species": "echo_bat",
+      "position": [
+        179,
+        678
+      ],
+      "health": 2
     }
   ],
   "signs": [
@@ -433,6 +464,11 @@
       720,
       170,
       "A 在左上真实源，B 保存蜂桥旁路，C 在第二层光纤"
+    ],
+    [
+      88,
+      654,
+      "→ 水道调谐室"
     ]
   ],
   "size": [
@@ -655,6 +691,15 @@
         310,
         180,
         170
+      ]
+    },
+    {
+      "id": "wave_dial",
+      "rect": [
+        229,
+        640,
+        143,
+        58
       ]
     }
   ],

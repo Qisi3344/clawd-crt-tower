@@ -25,7 +25,7 @@ func _run() -> void:
 	await frames(20)
 	var before:String=JSON.stringify(game.save.data)
 	var pets:String=JSON.stringify(game.pet_gacha.data)
-	check("four old wardrobe records remain unchanged",Cosmetics.catalog().map(func(e):return e.id)==["classic_orange","silver_shell","cyber_crab","glitch_crab"])
+	check("four original wardrobe slots keep their order",Cosmetics.catalog().slice(0,4).map(func(e):return e.id)==["classic_orange","silver_shell","cyber_crab","glitch_crab"])
 	check("sandbox begins with formal saves disabled in QA",not game.save.enabled and game.world==null)
 	game.front_end.show_page("wardrobe")
 	await activate(button("第一弹试衣间 · 八款示范"));await frames(3)

@@ -9,6 +9,7 @@ var health := 3
 var weight := 1
 var facing := 1
 var invulnerable := 0.0
+const ATTACK_DURATION := 0.22
 var attack_time := 0.0
 var attack_cooldown := 0.0
 var jump_buffer := 0.0
@@ -97,7 +98,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = dash_direction * 230
 		velocity.y = minf(velocity.y, 80)
 	if level.action_just("attack") and attack_cooldown<=0:
-		attack_time = 0.22
+		attack_time = ATTACK_DURATION
 		attack_cooldown = 0.32
 		struck.emit()
 	# Ladder travel must cross one-way ledges in both directions; solid floors stay active.
@@ -116,9 +117,12 @@ func _physics_process(delta: float) -> void:
 	if absf(velocity.x)>1 or climbing: row = 1
 	if not is_on_floor() and not climbing: row = 2
 	if pushing: row = 4
-	if attack_time>0: row = 3
 	if invulnerable>0: row = 5
-	sprite.texture = Cosmetics.frame(str(level.session.wardrobe.equipped),row,int(animation_time*10))
+	var index := int(animation_time*10)
+	if attack_time>0:
+		row = 3
+		index = clampi(int((1.0-attack_time/ATTACK_DURATION)*8),0,7)
+	sprite.texture = Cosmetics.frame(str(level.session.wardrobe.equipped),row,index)
 	sprite.flip_h = facing<0
 	sprite.visible = invulnerable<=0 or int(invulnerable*14)%2==0
 	if position.y>level.world_size.y+40: take_damage(3,true)

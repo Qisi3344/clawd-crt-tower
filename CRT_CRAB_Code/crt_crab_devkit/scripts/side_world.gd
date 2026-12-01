@@ -2,6 +2,7 @@ class_name SideWorld
 extends Node2D
 
 signal message(text: String)
+signal puzzle_feedback(text: String)
 signal prompt_changed(text: String)
 signal travel_requested(link: Dictionary)
 signal progress_changed

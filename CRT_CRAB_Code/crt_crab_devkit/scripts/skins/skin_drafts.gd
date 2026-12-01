@@ -96,9 +96,10 @@ static func paint(canvas:CanvasItem,id:String,row:int,index:int,attack:float=0.0
 		"music_crab":
 			px(canvas,28,y+5,7,3,Color("e4c89f"));px(canvas,31,y+7,4,3,Color("b88c5b"))
 			polygon(canvas,[[0,-2],[5,-4],[5,4],[0,2]],Vector2(35,y+6),0,Color("e4c89f"))
-			if swinging:
+			if swinging and progress>.05 and progress<.95:
 				var drift:=roundi(progress*5)
-				px(canvas,41+drift,y+2,1,6,Color("d89aab"));px(canvas,39+drift,y+7,3,2,Color("d89aab"));px(canvas,42+drift,y+2,2,1,Color("d89aab"))
+				var note_y:=y+4-roundi(progress*6)
+				px(canvas,40+drift,note_y,1,6,Color("f0afbd"));px(canvas,38+drift,note_y+5,3,2,Color("f0afbd"));px(canvas,41+drift,note_y,2,1,ivory)
 		"player_one_crab":
 			px(canvas,27,y+4,9,7,ink);px(canvas,28,y+5,7,5,Color("433b71"))
 			px(canvas,33,y+6,3,3,Color("66cdc7"));px(canvas,29,y+5,2,1,Color("9b85c6"))

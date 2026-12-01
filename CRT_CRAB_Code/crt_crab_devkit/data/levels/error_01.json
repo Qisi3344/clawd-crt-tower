@@ -125,6 +125,13 @@
       960,
       16,
       true
+    ],
+    [
+      278,
+      177,
+      94,
+      12,
+      true
     ]
   ],
   "ladders": [
@@ -378,6 +385,52 @@
       ],
       "flag": "error_owl_precision",
       "impact_only": true
+    },
+    {
+      "id": "booth_mirror",
+      "type": "reflector",
+      "position": [
+        240,
+        164
+      ],
+      "control": [
+        190,
+        208
+      ],
+      "label": "监听镜 · 调整回波方向"
+    },
+    {
+      "id": "master_tape",
+      "type": "receiver",
+      "position": [
+        240,
+        193
+      ],
+      "control": [
+        242,
+        208
+      ],
+      "reflector": "booth_mirror",
+      "flag": "error_master_tape",
+      "required_hits": 2,
+      "success": "双轨母带已修复！获得音乐小蟹 · 主菜单「更换服装」可装备"
+    },
+    {
+      "id": "booth_emitter",
+      "type": "pulse",
+      "position": [
+        300,
+        208
+      ],
+      "emitter": [
+        322,
+        164
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "label": "试音键 · 发出一声测试音"
     }
   ],
   "animals": [
@@ -389,7 +442,17 @@
         320
       ],
       "health": 4,
-      "legacy_room": "foyer"
+      "legacy_room": "foyer",
+      "watch_area": "foyer"
+    },
+    {
+      "id": "booth_echo_bat",
+      "species": "echo_bat",
+      "position": [
+        335,
+        164
+      ],
+      "health": 2
     }
   ],
   "signs": [
@@ -432,6 +495,11 @@
       270,
       388,
       "装甲靶：诱导俯冲 / 可选"
+    ],
+    [
+      87,
+      177,
+      "→ 回声母带室"
     ]
   ],
   "size": [

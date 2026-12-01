@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 func candidates() -> Array[Dictionary]:
 	var list: Array[Dictionary]=[]
 	for entry in entries:
-		if entry.type in ["puzzle","reflector","conveyor","magnet","stop","pulse","assembly","repair","insulator","inspect","diagnostic","spool_case","wave_dial"]:
+		if entry.type in ["puzzle","reflector","conveyor","magnet","stop","pulse","assembly","repair","insulator","inspect","diagnostic","spool_case","wave_dial"] or entry.has("required_hits"):
 			list.append({"type":"mechanism","position":entry.get("control",entry.position),"object":entry,"prompt":"E  "+mechanism_prompt(entry)})
 	if is_instance_valid(boss): list.append_array(boss.candidates())
 	return list
@@ -92,6 +92,8 @@ func interact(entry: Dictionary) -> void:
 			return
 		"inspect","diagnostic":
 			world.message.emit(inspect_message(entry))
+		"receiver":
+			world.puzzle_feedback.emit("母带录好了 · 音乐小蟹已收入衣橱" if world.flags.get(entry.flag,false) else "让镜子向下。在右台引出蝠鸣，或用手动试音键发出两声。")
 		"spool_case":
 			if world.flags.get(entry.flag,false): world.puzzle_feedback.emit("机甲小蟹已收入衣橱。")
 			else: world.puzzle_feedback.emit("朝箱子出螯，把卷盘蟹打向卡扣。蟹被击坏时可复位本区。")
@@ -139,6 +141,8 @@ func mechanism_prompt(entry: Dictionary) -> String:
 	var label:=str(entry.get("label","操作机关"))
 	var id:=str(entry.id)
 	match str(entry.type):
+		"receiver":
+			if entry.has("required_hits"): return "检查母带 [%d/%d]"%[int(entry.required_hits) if world.flags.get(entry.flag,false) else int(switches.get(id,0)),int(entry.required_hits)]
 		"spool_case": return "查看工装箱" if world.flags.get(entry.flag,false) else "检查卷盘卡扣"
 		"wave_dial": return str(entry.label)+(" · 已锁定" if world.flags.get(entry.flag,false) else " · 切换下方波形")
 		"puzzle": return label+(" [已接通]" if world.flags.get(entry.flag,false) else "")
@@ -186,7 +190,23 @@ func projectile_step(shot: SignalProjectile, _previous: Vector2) -> void:
 			shot.position=p+shot.velocity.normalized()*11
 			world.sound_requested.emit("hit")
 		elif entry.type=="receiver" and (shot.reflected or not entry.get("reflected",true)) and (not entry.has("reflector") or shot.last_reflector==str(entry.reflector)):
-			latch(str(entry.flag));world.message.emit(str(entry.get("success","接收器已锁定 · 本路危险解除，可继续检查下一路")));shot.queue_free();return
+			shot.queue_free()
+			if world.flags.get(entry.flag,false): return
+			if entry.has("required_hits"):
+				var hits:=int(switches.get(entry.id,0))+1
+				switches[entry.id]=hits
+				if hits<int(entry.required_hits):
+					world.sound_requested.emit("hit")
+					world.progress_changed.emit()
+					world.puzzle_feedback.emit("已录下第一声 · 还差一声回波")
+					return
+				world.pickup_burst(p)
+				latch(str(entry.flag))
+				world.puzzle_feedback.emit(str(entry.success))
+			else:
+				latch(str(entry.flag))
+				world.message.emit(str(entry.get("success","接收器已锁定 · 本路危险解除，可继续检查下一路")))
+			return
 	if is_instance_valid(boss) and boss.receive(shot): shot.queue_free();return
 	if shot.reflected:
 		for animal in animals:
@@ -343,6 +363,17 @@ func _draw() -> void:
 				draw_line(p,ctrl,Color("536675"),1);draw_rect(Rect2(ctrl-Vector2(7,13),Vector2(14,13)),gold)
 			"receiver","relay","sensor":
 				var active: bool=world.flags.get(entry.flag,false)
+				if entry.has("required_hits"):
+					var hits:=int(entry.required_hits) if active else int(switches.get(entry.id,0))
+					draw_rect(Rect2(p-Vector2(22,11),Vector2(44,23)),ink)
+					draw_rect(Rect2(p-Vector2(20,9),Vector2(40,19)),Color("92738e"),false,2)
+					draw_line(p+Vector2(-10,5),p+Vector2(10,5),gold,1)
+					for i in 2:
+						var hub:=p+Vector2(-10+20*i,-2)
+						draw_circle(hub,6,green if hits>i else Color("80768a"))
+						draw_circle(hub,4,ink)
+						draw_line(hub,hub+Vector2.from_angle(clock*(4 if active else 1)+i)*4,gold,1)
+					continue
 				draw_rect(Rect2(p-Vector2(8,8),Vector2(16,16)),ink)
 				draw_rect(Rect2(p-Vector2(6,6),Vector2(12,12)),green if active else gold,false,2)
 				if active: draw_line(p-Vector2(4,0),p+Vector2(4,0),green,2)

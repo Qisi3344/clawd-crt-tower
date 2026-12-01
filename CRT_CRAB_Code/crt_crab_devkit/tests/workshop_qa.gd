@@ -9,7 +9,7 @@ func _run() -> void:
 	game.change_profile("keyboard")
 	game.save.data.started=true
 	game.save.data.story.intro_seen=true
-	for id in ["RECYCLE","SIGNAL"]:
+	for id in ["RECYCLE","SIGNAL","ERROR"]:
 		game.save.data.screen_unlocked[id]=true
 		game.save.data.screen_unlock_seen[id]=true
 	game.save.data.active="RECYCLE"
@@ -17,7 +17,7 @@ func _run() -> void:
 	await frames(12)
 	check("chapter entrance loads from the current level catalog",is_instance_valid(game.world))
 	if failed: finish(); return
-	check("locked workshop gear cannot be equipped",not game.save.equip("mecha_crab") and not game.save.equip("lightning_crab"))
+	check("locked workshop gear cannot be equipped",not game.save.equip("mecha_crab") and not game.save.equip("lightning_crab") and not game.save.equip("music_crab"))
 	await walk_to(80)
 	await press("move_up",272)
 	await walk_to(125)
@@ -96,7 +96,71 @@ func _run() -> void:
 	await attack_cycle("lightning_crab")
 	reload.load_progress()
 	check("real save reload retains both earned suits and equipped choice",reload.data.wardrobe==game.save.data.wardrobe and reload.data.wardrobe.owned.count("mecha_crab")==1 and reload.data.wardrobe.equipped=="lightning_crab")
+	if not failed: await master_tape_route()
 	finish()
+
+func master_tape_route() -> void:
+	game.return_to_title()
+	game.save.data.active="ERROR"
+	game.begin_adventure(false)
+	await frames(10)
+	if not is_instance_valid(game.world):
+		check("ERROR entrance is playable",false)
+		return
+	await walk_to(80)
+	await press("move_up",221)
+	await walk_to(110)
+	check("foyer ladder reaches the observation ring",game.world.current_area=="observation" and absf(game.world.player.position.y-208)<2)
+	var owl: MechanicalAnimal=game.world.mechanisms.animals.filter(func(a):return is_instance_valid(a) and a.species=="owl")[0]
+	var aimed_upstairs:=false
+	for i in 260:
+		await frames(1)
+		if owl.phase=="cue" and owl.aim.y<288: aimed_upstairs=true
+	check("foyer owl cannot acquire a player on another floor",not aimed_upstairs)
+	await walk_to(300)
+	await press("interact")
+	await frames(110)
+	var system: ChapterMechanics=game.world.mechanisms
+	check("unaligned mirror sends the calibration pulse past the tape",int(system.switches.get("master_tape",0))==0 and not game.save.data.flags.get("error_master_tape",false))
+	await walk_to(190)
+	await press("interact")
+	await walk_to(300)
+	await press("interact")
+	await frames(110)
+	check("manual emitter records one real reflected pulse",int(system.switches.get("master_tape",0))==1 and not game.save.data.wardrobe.owned.has("music_crab"))
+	if visual: await snap_screen("workshop-tape-partial")
+	var partial_take: Dictionary=game.save.data.duplicate(true)
+	await walk_to(312)
+	await press("jump",12)
+	await press("attack")
+	await frames(23)
+	await press("attack")
+	await walk_to(262)
+	await frames(25)
+	await walk_to(300)
+	await press("interact")
+	await frames(110)
+	check("backup emitter completes the take when the bat is defeated",game.world.state.defeated.has("booth_echo_bat") and game.save.data.flags.get("error_master_tape",false))
+	# Replay the other solution from the same isolated mid-puzzle save.
+	game.return_to_title()
+	game.save.commit(partial_take)
+	game.begin_adventure(false)
+	await frames(10)
+	system=game.world.mechanisms
+	await press("reset_puzzle")
+	check("optional reset clears a partial take",not system.switches.has("master_tape") and not system.switches.has("booth_mirror"))
+	await walk_to(190)
+	await press("interact")
+	await walk_to(282)
+	await press("jump",14)
+	await walk_to(254)
+	await frames(174)
+	check("luring the bat then ducking records both pitches and unlocks music",game.save.data.flags.get("error_master_tape",false) and game.save.data.wardrobe.owned.count("music_crab")==1)
+	check("tape booth leaves the core authorization and shields intact",not game.save.data.flags.get("error_diagnostic_cleared",false) and system.boss.stage==0)
+	if failed: return
+	await capture("workshop-master-tape")
+	await wear("音乐小蟹","music_crab")
+	await attack_cycle("music_crab")
 
 func tap_interact() -> void:
 	game.change_profile("touch")
@@ -127,6 +191,8 @@ func wear(label: String, id: String) -> void:
 func attack_cycle(id: String) -> void:
 	await press("move_left",3)
 	var player: SideCrab=game.world.player
+	var sounds: Array[String]=[]
+	game.world.sound_requested.connect(func(kind:String): sounds.append(kind))
 	Input.action_press("attack")
 	var indices: Array[int]=[]
 	for i in 16:
@@ -138,6 +204,7 @@ func attack_cycle(id: String) -> void:
 			if index==4 and visual: await snap_screen("workshop-attack-"+id)
 	Input.action_release("attack")
 	check(id+" plays ordered swing and recovery facing left",indices==[0,1,2,3,4,5,6,7] and player.sprite.flip_h and player.get_child(0).shape.size==Vector2(12,18))
+	if id=="music_crab": check("equipped horn uses the normal volume-controlled sound bank",sounds.has("horn") and game.audio.sounds.has("horn"))
 
 func snap_screen(label: String) -> void:
 	await get_tree().process_frame

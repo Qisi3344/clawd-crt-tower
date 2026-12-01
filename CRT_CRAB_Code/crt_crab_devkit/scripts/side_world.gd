@@ -315,7 +315,7 @@ func interact() -> void:
 			room_requested.emit(portal)
 
 func _attack() -> void:
-	sound_requested.emit("attack")
+	sound_requested.emit("horn" if session.wardrobe.equipped=="music_crab" else "attack")
 	if is_instance_valid(mechanisms): mechanisms.attack()
 	for bug in enemies.duplicate():
 		var offset: Vector2 = bug.position-player.position

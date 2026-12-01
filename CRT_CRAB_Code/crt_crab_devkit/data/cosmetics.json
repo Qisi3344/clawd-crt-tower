@@ -37,5 +37,12 @@
     "price": 0,
     "condition": "signal_wave_matched",
     "hint": "去信号区，从诊断台左梯下到绝缘水道，调准两台示波器。"
+  },
+  {
+    "id": "music_crab",
+    "name": "音乐小蟹",
+    "price": 0,
+    "condition": "error_master_tape",
+    "hint": "去错误隔离区，从前厅左梯上到核心观察环，让母带录下两声反射回波。"
   }
 ]

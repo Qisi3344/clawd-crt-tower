@@ -169,6 +169,9 @@ func _bee(_delta: float) -> void:
 func _owl(delta: float) -> void:
 	if phase=="patrol":
 		position=origin+Vector2(sin(time)*40,0)
+		if entry.get("watch_area",system.world.current_area)!=system.world.current_area:
+			phase_time=0
+			return
 		if phase_time>1.6:
 			phase="cue";phase_time=0;aim=system.world.player.position-Vector2(0,6)
 	elif phase=="cue":

@@ -225,6 +225,7 @@ func _update_plates() -> void:
 		var open: bool = flags.get(door.requires,false)
 		if door.open!=open:
 			door.open = open
+			queue_redraw()
 			door.collider.set_deferred("disabled",open)
 			door.visual.modulate = Color(0.5,1,0.8,0.12) if open else Color.WHITE
 	if changed:
@@ -394,6 +395,8 @@ func _draw() -> void:
 		if sealed:
 			for dx in [-6,0,6]: draw_line(center+Vector2(dx,-13),center+Vector2(dx,13),Color("a88496"),1)
 	for sign in definition.get("signs",[]): draw_string(font,Vector2(sign[0],sign[1]),str(sign[2]),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("aec8ba"))
+	for connection in definition.get("connections",[]):
+		if connection.has("return_ladder"): _draw_return_line(connection,font)
 	for plate in plates:
 		var p := point(plate.position)-Vector2(0,15)
 		var color := Color("54cfc3") if plate.active else Color("dce65b")
@@ -407,6 +410,28 @@ func _draw() -> void:
 		for y in range(int(p.y)-35,int(p.y)-7,6): draw_line(Vector2(p.x,y),Vector2(p.x,y+2),color)
 		draw_line(p-Vector2(5,5),p,color)
 		draw_line(p-Vector2(-5,5),p,color)
+
+func _draw_return_line(connection: Dictionary, font: Font) -> void:
+	var ladder := point(connection.return_ladder)
+	var gate := point(connection.position)
+	var opened := bool(flags.get(connection.requires,false))
+	var ink := Color("182433")
+	var lamp := Color("72e1c3") if opened else Color("efbf76")
+	var left := ladder + Vector2(13,-37)
+	var right := gate + Vector2(-117,-37)
+	draw_line(left+Vector2(0,12),right+Vector2(102,12),ink,5)
+	draw_line(left+Vector2(0,12),right+Vector2(102,12),lamp.darkened(.35),1)
+	for x in range(int(left.x+74),int(right.x),14):
+		draw_rect(Rect2(x,left.y+10,4,5),ink)
+	draw_rect(Rect2(left,Vector2(65,19)),ink)
+	draw_rect(Rect2(right,Vector2(102,19)),ink)
+	draw_string(font,left+Vector2(4,14),"↑ 前厅梯",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("e3e1cf"))
+	draw_string(font,right+Vector2(5,14),"A · ← 前厅" if opened else "A · 从核心开",HORIZONTAL_ALIGNMENT_LEFT,-1,12,lamp)
+	var lamp_pos := right+Vector2(94,9)
+	draw_circle(lamp_pos,4,lamp)
+	if opened:
+		draw_polyline(PackedVector2Array([lamp_pos+Vector2(-2,0),lamp_pos+Vector2(-1,2),lamp_pos+Vector2(2,-2)]),ink,1)
+	else: draw_line(lamp_pos-Vector2(2,0),lamp_pos+Vector2(2,0),ink,2)
 
 func pressure_readout(plate: Dictionary) -> String:
 	return "重量 %d/%d · %s" % [int(plate.get("load",0)), int(plate.weight), "接通" if plate.get("active",false) else "未接通"]

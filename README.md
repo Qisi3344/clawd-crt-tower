@@ -1,8 +1,8 @@
 # CRT小蟹闯塔记
 
-**[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.02/CRT-Crab-Tower-Windows-x64.zip)**。完整解压 ZIP，双击 `CRT-Crab-Tower.exe`。首次试玩欢迎记录在哪台电脑第一次卡住、当时想做什么，以及最喜欢哪个机关。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
+**[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.02-r2/CRT-Crab-Tower-Windows-x64.zip)**。完整解压 ZIP，双击 `CRT-Crab-Tower.exe`。首次试玩欢迎记录在哪台电脑第一次卡住、当时想做什么，以及最喜欢哪个机关。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
 
-档案区入库柜新增魔法学院小蟹，回收区半层工位加了路牌。现在四条支路都能解锁服装，暂停后即可换好在原地继续。[入口、截图、五款参考游戏和剩余工作](CRT_CRAB_Code/crt_crab_devkit/docs/CHAPTER_WORKSHOPS.md)。
+错误隔离区前厅有一块 1P 装甲靶。引猫头鹰俯冲命中，可拿到玩家一号小蟹。下层 A 门接通后，沿亮起的线路可回前厅。现在五条探索路线可以解锁服装，暂停即可原地换装。[入口、出招动图和试玩待办](CRT_CRAB_Code/crt_crab_devkit/docs/CHAPTER_WORKSHOPS.md)
 
 首轮试玩与设备验收见[11 月 30 日交接清单](CRT_CRAB_Code/crt_crab_devkit/docs/HANDOFF_2026-11-30.md)，里面有首轮试玩安排、待验收的设备和 BOOT 美术 PR，以及改完后的回归命令。
 

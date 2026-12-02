@@ -106,6 +106,11 @@ func continue_chapters() -> void:
 	await press("move_right",2);await walk_to(464,true);await frames(20)
 	var core:Node=game.world.mechanisms.boss
 	check("relocated core A requires its actual heavy block",core.stage==1 and core.status.get("node_a",false))
+	await walk_to(292)
+	var return_gate:Dictionary=game.world.doors.filter(func(d): return d.id=="core_a_return")[0]
+	check("repairing node A opens a walkable return gate from the core",game.world.current_area=="west" and return_gate.open and return_gate.collider.disabled)
+	await walk_to(370)
+	check("A shortcut lets the player walk back into the active core",game.world.current_area=="boss" and core.stage==1)
 	await hop_to(528);await press("interact")
 	for i in range(500):
 		if core.stage>=2: break

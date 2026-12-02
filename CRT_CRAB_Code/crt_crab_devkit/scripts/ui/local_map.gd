@@ -42,7 +42,22 @@ func _draw() -> void:
 		if not world.state.get("discovered_connections",[]).has(connection.id): continue
 		var p:=offset+SideWorld.point(connection.position)*scale_factor
 		var open:bool=str(connection.get("requires","")).is_empty() or world.flags.get(connection.requires,false)
-		draw_circle(p,3,Color("8dcabb") if open else Color("efcd9c"))
+		if connection.get("map_symbol","")=="ladder":
+			var color:=Color("dce3ce")
+			for x in [-3,3]: draw_line(p+Vector2(x,-5),p+Vector2(x,5),color,1)
+			for y in [-3,0,3]: draw_line(p+Vector2(-3,y),p+Vector2(3,y),color,1)
+		elif connection.has("return_ladder"):
+			var tint:=Color("8dcabb") if open else Color("efcd9c")
+			var pin:=p+Vector2(0,-15)
+			draw_line(pin,p,tint,1)
+			draw_rect(Rect2(pin-Vector2(9,8),Vector2(18,15)),Color("172230"))
+			draw_string(font,pin+Vector2(-7,5),"A",HORIZONTAL_ALIGNMENT_LEFT,-1,12,tint)
+			if open:
+				draw_polyline(PackedVector2Array([pin+Vector2(0,0),pin+Vector2(2,2),pin+Vector2(6,-3)]),tint,2)
+			else:
+				draw_line(pin+Vector2(1,-3),pin+Vector2(6,2),tint,2)
+				draw_line(pin+Vector2(6,-3),pin+Vector2(1,2),tint,2)
+		else: draw_circle(p,3,Color("8dcabb") if open else Color("efcd9c"))
 	for station in outfit_stations():
 		var p:=offset+SideWorld.point(station.position)*scale_factor
 		# Lift the hanger above the walkway so the player dot does not cover it.

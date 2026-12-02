@@ -131,8 +131,11 @@ func returning_academy_player() -> void:
 	old.flags.archive_cabinet_open=true
 	old.flags.archive_receipt=true
 	old.wardrobe.owned.erase("academy_crab")
+	old.flags.error_owl_precision=true
+	old.wardrobe.owned.erase("player_one_crab")
 	check("write a pre-outfit cabinet save to the isolated test file",game.save.commit(old))
 	game.save.load_progress()
+	check("a previously broken precision target grants 1P gear once on load",game.save.data.wardrobe.owned.count("player_one_crab")==1)
 	check("an old cabinet save gains the outfit once and keeps equipment and crystals",game.save.data.wardrobe.owned.count("academy_crab")==1 and game.save.data.wardrobe.equipped==old.wardrobe.equipped and game.save.data.crystals==old.crystals)
 	game.begin_adventure(false)
 	await frames(14)
@@ -173,6 +176,8 @@ func master_tape_route() -> void:
 	if not is_instance_valid(game.world):
 		check("ERROR entrance is playable",false)
 		return
+	await foyer_target_and_return_ladder()
+	if failed: return
 	await walk_to(80)
 	await press("move_up",221)
 	await walk_to(110)
@@ -227,6 +232,50 @@ func master_tape_route() -> void:
 	await capture("workshop-master-tape")
 	await wear("音乐小蟹","music_crab")
 	await attack_cycle("music_crab")
+
+func foyer_target_and_return_ladder() -> void:
+	var world: SideWorld=game.world
+	check("unexplored return ladder stays hidden",not world.state.discovered_connections.has("west_ladder"))
+	await walk_to(80)
+	await press("move_down",445)
+	await walk_to(310)
+	var door: Dictionary=world.doors.filter(func(d): return d.id=="core_a_return")[0]
+	await press("move_right",55)
+	check("descending from the foyer discovers the ladder and the locked A gate",world.current_area=="west" and world.state.discovered_connections.has("west_ladder") and world.state.discovered_connections.has("a_loop") and not door.open and world.player.position.x<336)
+	if visual: await snap_screen("error-return-locked")
+	await walk_to(80)
+	Input.action_press("move_up")
+	for i in 420:
+		await frames(1)
+		if world.player.position.y<449: break
+	Input.action_release("move_up")
+	await walk_to(305)
+	check("return ladder leads back to foyer with outfit still locked",world.current_area=="foyer" and not game.save.data.wardrobe.owned.has("player_one_crab"))
+	if failed: return
+	await press("attack")
+	check("a claw on the 1P target cannot award the suit",not world.flags.get("error_owl_precision",false))
+	var owl: MechanicalAnimal=world.mechanisms.animals.filter(func(a): return is_instance_valid(a) and a.species=="owl")[0]
+	for i in 540:
+		if owl.phase=="cue" and absf(owl.aim.x-304)<12: break
+		await frames(1)
+	check("owl visibly locks onto the occupied precision target",owl.phase=="cue" and absf(owl.aim.x-304)<12)
+	if failed: return
+	if visual: await snap_screen("error-precision-aim")
+	await walk_to(279)
+	for i in 150:
+		if owl.phase=="landed": break
+		await frames(1)
+	check("dodged dive opens the 1P target and names the outfit",owl.phase=="landed" and game.save.data.wardrobe.owned.count("player_one_crab")==1 and game.hud.toast_label.text.contains("玩家一号"))
+	if failed: return
+	var health:=owl.health
+	await press("move_right",2)
+	await press("attack")
+	check("the owl can be countered during its visible landing recovery",owl.health==health-1)
+	if visual: await snap_screen("error-precision-earned")
+	await press("reset_puzzle")
+	check("resetting the owl keeps the 1P reward unique",world.flags.get("error_owl_precision",false) and game.save.data.wardrobe.owned.count("player_one_crab")==1)
+	await wear("玩家一号小蟹","player_one_crab")
+	await attack_cycle("player_one_crab")
 
 func tap_interact() -> void:
 	game.change_profile("touch")

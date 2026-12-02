@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	stun=maxf(0,stun-delta)
 	# A hit interrupts the wind-up instead of letting a stunned animal fire or dive.
 	# Owl's landing recovery owns its timer and must continue to return to its perch.
-	if stun>0 and not (species=="owl" and phase=="stunned"):
+	if stun>0 and phase!="landed":
 		phase="stunned";velocity.x=0;queue_redraw();return
 	time+=delta;phase_time+=delta
 	match species:
@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 		"spool": _spool(delta)
 		"echo_bat": _echo_bat()
 	if position.y>system.world.world_size.y+20: position=origin;velocity=Vector2.ZERO
-	if stun<=0 and position.distance_to(system.world.player.position-Vector2(0,8))<17 and (species!="eel" or not system.world.flags.get("signal_water_safe",false)) and (species!="spool" or phase=="roll"): system.world.player.take_damage()
+	if stun<=0 and phase!="landed" and position.distance_to(system.world.player.position-Vector2(0,8))<17 and (species!="eel" or not system.world.flags.get("signal_water_safe",false)) and (species!="spool" or phase=="roll"): system.world.player.take_damage()
 	queue_redraw()
 
 func _moth(_delta: float) -> void:
@@ -179,9 +179,10 @@ func _owl(delta: float) -> void:
 	elif phase=="dive":
 		position=position.move_toward(aim,170*delta)
 		if position.distance_to(aim)<4:
-			system.owl_impact(position);phase="stunned";phase_time=0;stun=1.0
+			system.owl_impact(position);phase="landed";phase_time=0
 	else:
 		if phase_time>1.1:
+			phase="return"
 			position=position.move_toward(origin,80*delta)
 			if position.distance_to(origin)<3: phase="patrol";phase_time=0
 
@@ -212,7 +213,7 @@ func hit(crushed: bool = false) -> void:
 func _draw() -> void:
 	var ink:=Color("1b2032");var metal:=Color("a6b6b4");var green:=Color("54cfc3");var gold:=Color("efcd79")
 	var lit:=Color("f5d889") if phase=="cue" else green
-	if stun>0: modulate=Color("ffe1bd")
+	if stun>0 or phase=="landed": modulate=Color("ffe1bd")
 	else: modulate=Color.WHITE
 	match species:
 		"spool":
@@ -278,7 +279,16 @@ func _draw() -> void:
 			for x in [-7,7]:
 				draw_circle(Vector2(x,-12),7,ink);draw_circle(Vector2(x,-12),4,lit);draw_rect(Rect2(x-1,-14,2,4),ink)
 			draw_colored_polygon(PackedVector2Array([Vector2(-3,-6),Vector2(3,-6),Vector2(0,-1)]),gold)
-			if phase=="cue": draw_line(Vector2(0,0),aim-position,Color("ef8b9f99"),1)
+			if phase=="cue":
+				var target:=(aim-position).round()
+				draw_line(Vector2.ZERO,target,ink,3)
+				draw_line(Vector2.ZERO,target,Color("ef8b9f"),1)
+				for x in [-1,1]:
+					for y in [-1,1]:
+						var tip:=target+Vector2(x*10,y*9)
+						var bracket:=PackedVector2Array([tip-Vector2(x*4,0),tip,tip-Vector2(0,y*4)])
+						draw_polyline(bracket,ink,3)
+						draw_polyline(bracket,gold,1)
 		"flea":
 			var crouch:float=3 if phase=="cue" else 0
 			draw_rect(Rect2(-7,-15+crouch,14,9),Color("8a91af"))

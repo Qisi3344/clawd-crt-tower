@@ -51,5 +51,12 @@
     "price": 0,
     "condition": "archive_cabinet_open",
     "hint": "去档案区的上层检索桥。找回入库回执，用架号补全柜锁密码。"
+  },
+  {
+    "id": "player_one_crab",
+    "name": "玩家一号小蟹",
+    "price": 0,
+    "condition": "error_owl_precision",
+    "hint": "去错误隔离区的蓝屏前厅。站到 1P 靶前，等猫头鹰亮出瞄准线再闪开。"
   }
 ]

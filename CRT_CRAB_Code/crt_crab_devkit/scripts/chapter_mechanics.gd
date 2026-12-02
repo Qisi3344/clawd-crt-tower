@@ -239,7 +239,11 @@ func conduct_near(p: Vector2) -> void:
 
 func owl_impact(p: Vector2) -> void:
 	for entry in entries:
-		if entry.type=="break_panel" and SideWorld.point(entry.position).distance_to(p)<30: latch(str(entry.flag))
+		if entry.type!="break_panel" or world.flags.get(entry.flag,false) or SideWorld.point(entry.position).distance_to(p)>=30: continue
+		latch(str(entry.flag))
+		if entry.has("success"):
+			world.pickup_burst(SideWorld.point(entry.position)-Vector2(0,15))
+			world.puzzle_feedback.emit(str(entry.success))
 
 func spool_impact(id: String, p: Vector2) -> bool:
 	for entry in entries:
@@ -263,6 +267,7 @@ func attack() -> void:
 		if absf(offset.x)<31 and absf(offset.y)<25 and offset.x*world.player.facing>-5: animal.hit()
 	for entry in entries:
 		if entry.type=="break_panel" and SideWorld.point(entry.position).distance_to(p)<28:
+			if world.flags.get(entry.flag,false): continue
 			if entry.get("impact_only",false): world.message.emit("装甲板抵挡螯击 · 站到标记处诱导俯冲，锁定后移开")
 			else: latch(str(entry.flag))
 	if is_instance_valid(boss): boss.attack(p)
@@ -417,8 +422,24 @@ func _draw() -> void:
 			"fragment":
 				if not world.flags.get(entry.flag,false): draw_colored_polygon(PackedVector2Array([p+Vector2(0,-7),p+Vector2(6,0),p+Vector2(0,7),p+Vector2(-6,0)]),green)
 			"break_panel":
-				if not world.flags.get(entry.flag,false):
+				if entry.get("outfit_station",false):
+					var earned:=bool(world.flags.get(entry.flag,false))
+					var accent:=green if earned else gold
+					draw_rect(Rect2(p-Vector2(26,56),Vector2(53,16)),ink)
+					draw_string(font,p+Vector2(-24,-43),"精准命中" if earned else "诱导俯冲",HORIZONTAL_ALIGNMENT_LEFT,-1,12,accent)
+					draw_rect(Rect2(p-Vector2(15,37),Vector2(30,37)),ink)
+					draw_rect(Rect2(p-Vector2(13,35),Vector2(26,33)),Color("575870"),false,2)
+					draw_string(font,p+Vector2(-7,-21),"1P",HORIZONTAL_ALIGNMENT_LEFT,-1,12,accent)
+					if earned:
+						draw_polyline(PackedVector2Array([p+Vector2(-7,-11),p+Vector2(-2,-6),p+Vector2(8,-16)]),accent,2)
+					else:
+						draw_circle(p-Vector2(0,11),7,accent,false,1)
+						draw_circle(p-Vector2(0,11),3,accent)
+				elif not world.flags.get(entry.flag,false):
 					draw_rect(Rect2(p-Vector2(12,20),Vector2(24,20)),Color("727587"));draw_line(p-Vector2(4,18),p+Vector2(4,-2),gold,2)
+					if entry.has("label"):
+						draw_rect(Rect2(p-Vector2(21,40),Vector2(42,16)),ink)
+						draw_string(font,p+Vector2(-18,-27),str(entry.label),HORIZONTAL_ALIGNMENT_LEFT,-1,12,gold)
 			"diagnostic":
 				draw_rect(Rect2(p-Vector2(0,64),Vector2(260,64)),ink)
 				var i:=0

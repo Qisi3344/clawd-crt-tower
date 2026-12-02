@@ -44,5 +44,12 @@
     "price": 0,
     "condition": "error_master_tape",
     "hint": "去错误隔离区，从前厅左梯上到核心观察环，让母带录下两声反射回波。"
+  },
+  {
+    "id": "academy_crab",
+    "name": "魔法学院小蟹",
+    "price": 0,
+    "condition": "archive_cabinet_open",
+    "hint": "去档案区的上层检索桥。找回入库回执，用架号补全柜锁密码。"
   }
 ]

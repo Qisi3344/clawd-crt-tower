@@ -107,6 +107,7 @@ func archive_route() -> void:
 	await walk_to(166)
 	await press("interact")
 	check("cabinet directs player to the missing receipt",game.field_puzzle==null and game.hud.toast_label.text.contains("回执"))
+	check("cabinet suit stays locked before the receipt",not game.save.data.wardrobe.owned.has("academy_crab"))
 	await walk_to(205)
 	Input.action_press("move_right")
 	await press("jump",48)
@@ -135,11 +136,14 @@ func archive_route() -> void:
 	if not is_instance_valid(panel): return
 	if visual: await capture("field-cabinet")
 	click_cell(panel,3)
-	check("wrong code keeps the cabinet locked",not game.save.data.flags.get("archive_cabinet_open",false))
+	check("wrong code keeps the cabinet and outfit locked",not game.save.data.flags.get("archive_cabinet_open",false) and not game.save.data.wardrobe.owned.has("academy_crab"))
 	for i in 3:
 		for n in [4,7,2][i]: click_cell(panel,i)
 	click_cell(panel,3)
 	await frames(3)
+	check("opening the cabinet grants and names the academy outfit",game.save.data.wardrobe.owned.count("academy_crab")==1 and game.hud.toast_label.text.contains("魔法学院"))
+	await press("interact")
+	check("reopening the cabinet grants no second copy",game.field_puzzle==null and game.save.data.wardrobe.owned.count("academy_crab")==1)
 	await walk_to(194)
 	check("code assembled from receipt and shelf number releases a single pickup",game.save.data.pickups.count("archive_cabinet_crystal")==1)
 

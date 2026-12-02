@@ -414,7 +414,7 @@
       "reflector": "booth_mirror",
       "flag": "error_master_tape",
       "required_hits": 2,
-      "success": "双轨母带已修复！获得音乐小蟹 · 主菜单「更换服装」可装备"
+      "success": "双轨母带已修复！获得音乐小蟹 · 暂停后可更换服装"
     },
     {
       "id": "booth_emitter",

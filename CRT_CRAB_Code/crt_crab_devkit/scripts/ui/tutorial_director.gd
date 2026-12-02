@@ -38,7 +38,9 @@ func prompt(world: SideWorld) -> String:
 	if world.screen_id=="BOOT" and not completed.has("move"): candidate="move"
 	for zone in world.definition.get("tutorial_zones",[]):
 		var rect:=Rect2(zone.rect[0],zone.rect[1],zone.rect[2],zone.rect[3])
-		if rect.has_point(world.player.position) and not completed.has(zone.id): candidate=str(zone.id);break
+		if rect.has_point(world.player.position) and not completed.has(zone.id):
+			if zone.has("hint"): return str(zone.hint)
+			candidate=str(zone.id);break
 	if candidate.is_empty() and not world.nearest.is_empty():
 		if world.nearest.type=="chest": candidate="chest"
 		if world.nearest.type=="portal": candidate="travel"

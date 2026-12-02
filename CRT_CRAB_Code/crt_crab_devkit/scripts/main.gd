@@ -759,16 +759,30 @@ func _progress() -> void:
 func _checkpoint() -> bool:
 	if story_active: return true
 	if in_menu or not is_instance_valid(world): return true
+	_record_world()
+	if not save.write():
+		hud.show_message("进度未能写入磁盘，请检查存储空间。")
+		return false
+	return true
+
+func _record_world() -> void:
 	save.data.started = true
 	save.data.active = active_id
 	save.data.computer_id = manifest[active_id].computer_id
 	save.data.level_id = manifest[active_id].level_id
 	save.data.health = world.player.health
 	save.data.worlds[world.level_id] = world.snapshot()
-	if not save.write():
-		hud.show_message("进度未能写入磁盘，请检查存储空间。")
-		return false
-	return true
+
+func equip_in_field(id: String) -> void:
+	if in_menu or not hud.paused or hud.pause_page_id!="wardrobe" or not is_instance_valid(world): return
+	_record_world()
+	if not save.equip(id):
+		hud.show_detail("换装未保存，已保留原服装。请检查存储空间再试。")
+		return
+	# SaveStore commits a deep copy. Keep subsequent live puzzle changes in the new flag dictionary.
+	world.flags=save.data.flags
+	world.session=save.data
+	hud.set_paused(false)
 
 func _device(id: String) -> MonitorDevice:
 	for device in devices:

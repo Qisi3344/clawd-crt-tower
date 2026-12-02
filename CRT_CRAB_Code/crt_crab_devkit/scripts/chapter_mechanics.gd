@@ -108,7 +108,7 @@ func interact(entry: Dictionary) -> void:
 			if tuned:
 				latch(str(entry.flag))
 				world.pickup_burst(SideWorld.point(entry.position)-Vector2(0,26))
-				world.puzzle_feedback.emit("双路同频！获得闪电小蟹 · 主菜单「更换服装」可装备")
+				world.puzzle_feedback.emit("双路同频！获得闪电小蟹 · 暂停后可更换服装")
 			else:
 				world.sound_requested.emit("select")
 				world.puzzle_feedback.emit("上下两行要相同 · "+str(entry.label)+(" 已对准，去另一台" if int(switches[id])==int(entry.reference_wave) else " 继续调节"))
@@ -249,7 +249,7 @@ func spool_impact(id: String, p: Vector2) -> bool:
 			latch(str(entry.flag))
 			world.pickup_burst(latch_pos-Vector2(0,18))
 			world.learning_event.emit("spool_case")
-			world.puzzle_feedback.emit("卷盘撞开了工装箱！获得机甲小蟹 · 主菜单「更换服装」可装备")
+			world.puzzle_feedback.emit("卷盘撞开了工装箱！获得机甲小蟹 · 暂停后可更换服装")
 			return true
 	return false
 
@@ -301,6 +301,17 @@ func _draw() -> void:
 			"spool_case":
 				var opened: bool=world.flags.get(entry.flag,false)
 				var steel:=Color("85969b")
+				for sign in entry.get("approach_signs",[]):
+					var pos:=SideWorld.point(sign.position)
+					var tint:=green if opened else gold
+					var width:=font.get_string_size(str(sign.label),HORIZONTAL_ALIGNMENT_LEFT,-1,12).x+22
+					draw_rect(Rect2(pos,Vector2(width,17)),ink)
+					draw_line(pos+Vector2(2,1),pos+Vector2(width-2,1),tint)
+					var direction:=Vector2.UP if sign.direction=="up" else Vector2.RIGHT
+					var tip:=pos+Vector2(9,9)+direction*4
+					draw_line(tip-direction*8,tip,tint,2)
+					draw_polyline(PackedVector2Array([tip-direction*4+direction.orthogonal()*3,tip,tip-direction*4-direction.orthogonal()*3]),tint,2)
+					draw_string(font,pos+Vector2(18,13),str(sign.label),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("f1e5c9"))
 				# The crane rail ends directly over the latch the shell must strike.
 				draw_rect(Rect2(p-Vector2(102,66),Vector2(126,6)),ink)
 				draw_line(p-Vector2(102,64),p+Vector2(24,-64),steel,2)
@@ -416,6 +427,17 @@ func _draw() -> void:
 					draw_string(font,p+Vector2(7,-48+i*16),("[OK] " if active else "[--] ")+str(key),HORIZONTAL_ALIGNMENT_LEFT,-1,12,green if active else gold);i+=1
 			"puzzle":
 				var lit: Color = green if world.flags.get(entry.flag,false) else (gold if p.distance_to(world.player.position)<27 else Color("a88496"))
+				if entry.game=="cabinet":
+					var open:bool=world.flags.get(entry.flag,false)
+					draw_rect(Rect2(p+Vector2(12,-26),Vector2(18,26)),ink)
+					draw_rect(Rect2(p+Vector2(14,-24),Vector2(14,21)),Color("3e4a5c"))
+					if open:
+						draw_rect(Rect2(p+Vector2(28,-24),Vector2(4,23)),green)
+						draw_polyline(PackedVector2Array([p+Vector2(16,-13),p+Vector2(21,-17),p+Vector2(25,-13),p+Vector2(16,-13)]),green)
+					else:
+						draw_colored_polygon(PackedVector2Array([p+Vector2(16,-12),p+Vector2(22,-21),p+Vector2(26,-12)]),Color("ac94bf"))
+						draw_rect(Rect2(p+Vector2(15,-12),Vector2(12,2)),Color("85c9bb"))
+						draw_rect(Rect2(p+Vector2(13,-25),Vector2(16,24)),Color("a4abb8"),false,1)
 				draw_rect(Rect2(p-Vector2(11,22),Vector2(22,22)),ink)
 				draw_rect(Rect2(p-Vector2(9,20),Vector2(18,13)),lit,false,2)
 				draw_line(p-Vector2(5,4),p+Vector2(5,-4),lit,2)

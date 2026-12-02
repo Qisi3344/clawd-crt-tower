@@ -317,7 +317,8 @@
       "requires": "archive_receipt",
       "locked_hint": "柜门缺少回执 · 向右寻找散落的碎纸。",
       "flag": "archive_cabinet_open",
-      "success": "柜锁已开 · 领取柜边的藏晶。"
+      "success": "获得魔法学院小蟹 · 暂停后可换装，柜右可取藏晶。",
+      "outfit_station": true
     },
     {
       "id": "archive_paper",

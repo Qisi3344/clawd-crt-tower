@@ -400,7 +400,25 @@
         275,
         152
       ],
-      "flag": "recycle_spool_released"
+      "flag": "recycle_spool_released",
+      "approach_signs": [
+        {
+          "position": [
+            98,
+            386
+          ],
+          "direction": "up",
+          "label": "半层 · 卷盘工位"
+        },
+        {
+          "position": [
+            94,
+            118
+          ],
+          "direction": "right",
+          "label": "卷盘工位"
+        }
+      ]
     }
   ],
   "animals": [
@@ -497,11 +515,6 @@
       624,
       650,
       "先吸持钢块，再释放落到压板"
-    ],
-    [
-      85,
-      126,
-      "卷盘工位 →"
     ]
   ],
   "size": [
@@ -753,6 +766,16 @@
     }
   ],
   "tutorial_zones": [
+    {
+      "id": "spool_case",
+      "rect": [
+        66,
+        140,
+        29,
+        27
+      ],
+      "hint": "卷盘工位在右边 · 松开上攀，向右下梯"
+    },
     {
       "id": "conveyor",
       "rect": [

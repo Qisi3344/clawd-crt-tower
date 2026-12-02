@@ -84,6 +84,30 @@ func _run() -> void:
 		var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.position=pause_button.get_global_rect().get_center();event.pressed=down;get_viewport().push_input(event,true);await frames(2)
 	check("native GUI pause click is consumed before combat polling",game.hud.paused and strikes==0)
 	game.hud.show_pause_page("settings");await capture("touch-route-pause-settings")
+	game.hud.set_paused(false)
+	game.change_profile("touch")
+	var previous:SideWorld=game.world
+	game.viewport.remove_child(previous)
+	previous.free()
+	if not game._load_world("RECYCLE","entrance"):
+		check("load the hoist entrance for the touch route",false)
+		return
+	game._control_state()
+	await frames(12)
+	await walk_to(80)
+	hold("move_up",true)
+	for i in 315:
+		await frames(1)
+		if game.tutorial.prompt(game.world).contains("向右下梯"): break
+	check("touch climber sees the branch cue within dismount range",game.world.player.climbing and absf(game.world.player.position.y-152)<18)
+	# Roll the same held thumb from up to right, passing through a diagonal.
+	hold("move_right",true)
+	await frames(2)
+	hold("move_up",false)
+	await frames(27)
+	hold("move_right",false)
+	await frames(4)
+	check("one continuous touch drag lands on the workshop catwalk",not game.world.player.climbing and game.world.player.position.x>106 and absf(game.world.player.position.y-152)<2)
 	finish()
 
 func finish() -> void:

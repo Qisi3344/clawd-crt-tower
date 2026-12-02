@@ -70,9 +70,11 @@ static func paint(canvas:CanvasItem,id:String,row:int,index:int,attack:float=0.0
 			px(canvas,9,y-8,14,7,ink);px(canvas,10,y-9,5,7,ivory);px(canvas,15,y-10,6,8,ivory);px(canvas,21,y-8,3,5,ivory)
 			px(canvas,10,y-2,14,2,Color("cbd2d3"));px(canvas,11,y+10,10,3,ivory);px(canvas,15,y+10,2,2,Color("f2b2a3"))
 		"academy_crab":
-			polygon(canvas,[[0,0],[9,-10],[15,0]],Vector2(9,y-1),0,ink)
-			polygon(canvas,[[0,0],[6,-8],[10,0]],Vector2(12,y-2),0,Color("65577c"))
-			px(canvas,7,y-2,18,2,Color("494064"));px(canvas,18,y-7,2,2,Color("a6a8c9"));px(canvas,10,y+10,12,2,Color("72b8a3"))
+			var brim:=maxi(9,y-1)
+			polygon(canvas,[[0,1],[7,-8],[13,-9],[11,-6],[16,1]],Vector2(8,brim),0,ink)
+			polygon(canvas,[[1,0],[8,-7],[11,-8],[9,-5],[14,0]],Vector2(8,brim),0,Color("826e99"))
+			px(canvas,6,brim,20,2,Color("4e4668"));px(canvas,13,brim-1,8,1,Color("a5d6c6"))
+			px(canvas,10,y+10,12,2,Color("72b8a3"));px(canvas,11,y+12,3,3,Color("536e73"))
 		"mecha_crab":
 			for x in [4,23]:
 				px(canvas,x-1,y-1,7,7,ink);px(canvas,x,y,6,4,Color("8e9da4"));px(canvas,x,y,3,1,ivory)
@@ -117,9 +119,13 @@ static func paint(canvas:CanvasItem,id:String,row:int,index:int,attack:float=0.0
 			polygon(canvas,[[8,-3],[14,-3],[14,4],[8,4]],anchor,angle,Color("b7c5cb"))
 			polygon(canvas,[[10,-2],[11,-2],[11,3],[10,3]],anchor,angle,Color("667982"))
 		"academy_crab":
-			var angle:float=-.25+sin(progress*PI)*.25 if swinging else -.7
+			var angle:float=-.8+sin(progress*PI)*.9 if swinging else -.65
 			polygon(canvas,[[0,-1],[12,-1],[12,1],[0,1]],anchor,angle,Color("d0b489"))
 			polygon(canvas,[[11,-3],[14,0],[11,3],[9,0]],anchor,angle,cyan)
+			if swinging and progress>.25 and progress<.75:
+				var spark:Vector2=(anchor+Vector2(16,0).rotated(angle)).round()
+				px(canvas,spark.x-2,spark.y,5,1,ivory)
+				px(canvas,spark.x,spark.y-2,1,5,cyan)
 		"mecha_crab":
 			var reach:=roundi(sin(progress*PI)*8) if swinging else 0
 			if reach>0: px(canvas,25,y+7,reach+3,3,Color("b7d6cd"))

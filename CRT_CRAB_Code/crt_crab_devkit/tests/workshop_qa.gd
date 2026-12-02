@@ -22,7 +22,18 @@ func _run() -> void:
 	check("unseen workshop stays hidden on the local map",game.hud.map_view.outfit_stations().is_empty())
 	game.toggle_local_map()
 	await walk_to(80)
-	await press("move_up",272)
+	if visual: await snap_screen("workshop-ladder-foot")
+	Input.action_press("move_up")
+	var found_turn:=false
+	for i in 315:
+		await frames(1)
+		if game.tutorial.prompt(game.world).contains("向右下梯"):
+			found_turn=true
+			break
+	Input.action_release("move_up")
+	check("landing gives a usable right-turn cue while still on the ladder",found_turn and game.world.player.climbing and absf(game.world.player.position.y-152)<18)
+	if failed: finish(); return
+	if visual: await snap_screen("workshop-ladder-turn")
 	await walk_to(125)
 	check("left ladder dismount reaches the new hoist catwalk",absf(game.world.player.position.y-152)<2)
 	if failed: finish(); return
@@ -108,7 +119,51 @@ func _run() -> void:
 	reload.load_progress()
 	check("real save reload retains both earned suits and equipped choice",reload.data.wardrobe==game.save.data.wardrobe and reload.data.wardrobe.owned.count("mecha_crab")==1 and reload.data.wardrobe.equipped=="lightning_crab")
 	if not failed: await master_tape_route()
+	if not failed: await returning_academy_player()
 	finish()
+
+func returning_academy_player() -> void:
+	game.return_to_title()
+	var old:Dictionary=game.save.data.duplicate(true)
+	old.active="ARCHIVE"
+	old.screen_unlocked.ARCHIVE=true
+	old.screen_unlock_seen.ARCHIVE=true
+	old.flags.archive_cabinet_open=true
+	old.flags.archive_receipt=true
+	old.wardrobe.owned.erase("academy_crab")
+	check("write a pre-outfit cabinet save to the isolated test file",game.save.commit(old))
+	game.save.load_progress()
+	check("an old cabinet save gains the outfit once and keeps equipment and crystals",game.save.data.wardrobe.owned.count("academy_crab")==1 and game.save.data.wardrobe.equipped==old.wardrobe.equipped and game.save.data.crystals==old.crystals)
+	game.begin_adventure(false)
+	await frames(14)
+	var active_world:SideWorld=game.world
+	var before:Vector2=active_world.player.position
+	var crystals:int=game.save.data.crystals
+	game.hud.set_paused(true)
+	await activate(pause_button("更换服装"))
+	check("field wardrobe offers owned outfits and hides locked purchases",pause_button("魔法学院小蟹")!=null and pause_button("银壳蟹")==null)
+	if failed: return
+	if visual: await capture("field-wardrobe")
+	game.save.writable=false
+	await activate(pause_button("魔法学院小蟹"))
+	check("failed field equip preserves pause, position and original outfit",game.hud.paused and game.hud.pause_page_id=="detail" and active_world.player.position==before and game.save.data.wardrobe.equipped==old.wardrobe.equipped)
+	game.save.writable=true
+	await activate(pause_button("返回暂停"))
+	await activate(pause_button("更换服装"))
+	await activate(pause_button("魔法学院小蟹"))
+	await frames(3)
+	check("successful field equip resumes the same player at the same point",game.world==active_world and active_world.player.position.distance_to(before)<1 and active_world.enabled and not game.hud.paused and active_world.player.sprite.texture.atlas.resource_path.ends_with("/academy_crab.png"))
+	check("field equip preserves wallet and live puzzle flag ownership",game.save.data.crystals==crystals and is_same(active_world.flags,game.save.data.flags))
+	await attack_cycle("academy_crab")
+	var disk:=SaveStore.new()
+	disk.path=game.save.path
+	disk.load_progress()
+	check("equipped academy outfit persists across disk reload",disk.data.wardrobe.equipped=="academy_crab" and disk.data.wardrobe.owned.count("academy_crab")==1)
+
+func pause_button(label: String) -> Button:
+	for control in game.hud.pause_panel.find_children("*","Button",true,false):
+		if control.is_visible_in_tree() and control.text==label: return control
+	return null
 
 func master_tape_route() -> void:
 	game.return_to_title()

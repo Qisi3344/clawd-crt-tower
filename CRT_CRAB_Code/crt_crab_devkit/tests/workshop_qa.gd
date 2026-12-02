@@ -141,7 +141,7 @@ func returning_academy_player() -> void:
 	var crystals:int=game.save.data.crystals
 	game.hud.set_paused(true)
 	await activate(pause_button("更换服装"))
-	check("field wardrobe offers owned outfits and hides locked purchases",pause_button("魔法学院小蟹")!=null and pause_button("银壳蟹")==null)
+	check("field wardrobe offers owned outfits without a stale reward over the choices",pause_button("魔法学院小蟹")!=null and pause_button("银壳蟹")==null and not game.hud.toast_label.visible)
 	if failed: return
 	if visual: await capture("field-wardrobe")
 	game.save.writable=false

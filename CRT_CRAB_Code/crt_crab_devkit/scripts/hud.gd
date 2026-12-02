@@ -253,7 +253,7 @@ func _process(delta: float) -> void:
 	tutorial_label.text=game.tutorial.prompt(game.world) if playable and prompt_label.text.is_empty() else ""
 	prompt_label.visible=playable and not prompt_label.text.is_empty()
 	tutorial_label.visible=playable and not tutorial_label.text.is_empty()
-	toast_label.visible=toast_time>0 and (notice_priority>=80 or (playable and prompt_label.text.is_empty() and tutorial_label.text.is_empty()))
+	toast_label.visible=toast_time>0 and (not paused or notice_priority>=100) and (notice_priority>=80 or (playable and prompt_label.text.is_empty() and tutorial_label.text.is_empty()))
 	if notice_priority>=80 and toast_time>0: prompt_label.hide();tutorial_label.hide()
 	if map_open: map_view.queue_redraw()
 	cursor_time += delta

@@ -67,7 +67,8 @@ static func paint(canvas:CanvasItem,id:String,row:int,index:int,attack:float=0.0
 			px(canvas,15,y-3,3,3,Color("d3a348"));px(canvas,16,y-2,1,1,ivory)
 			px(canvas,10,y+10,12,2,Color("bb423b"));px(canvas,15,y+10,2,2,Color("d3a348"))
 		"chef_crab":
-			px(canvas,9,y-8,14,7,ink);px(canvas,10,y-9,5,7,ivory);px(canvas,15,y-10,6,8,ivory);px(canvas,21,y-8,3,5,ivory)
+			var crown:=maxi(0,y-10)
+			px(canvas,9,crown+2,14,7,ink);px(canvas,10,crown+1,5,7,ivory);px(canvas,15,crown,6,8,ivory);px(canvas,21,crown+2,3,5,ivory)
 			px(canvas,10,y-2,14,2,Color("cbd2d3"));px(canvas,11,y+10,10,3,ivory);px(canvas,15,y+10,2,2,Color("f2b2a3"))
 		"academy_crab":
 			var brim:=maxi(9,y-1)
@@ -117,7 +118,8 @@ static func paint(canvas:CanvasItem,id:String,row:int,index:int,attack:float=0.0
 			polygon(canvas,[[-2,0],[15,0],[15,1],[-2,1]],anchor,angle,Color("2f6a65"))
 			for tip in [-2,12]: polygon(canvas,[[tip,-1],[tip+3,-1],[tip+3,2],[tip,2]],anchor,angle,Color("d3a348"))
 		"chef_crab":
-			var angle:float=lerpf(-1.1,.7,progress) if swinging else -.6
+			var angle:float=-.6+sin(progress*PI)*1.05-sin(progress*TAU)*.68
+			anchor.y-=roundi(2*maxf(0,sin(angle)))
 			polygon(canvas,[[0,-1],[12,-1],[12,2],[0,2]],anchor,angle,ink)
 			polygon(canvas,[[7,-4],[15,-4],[15,5],[7,5]],anchor,angle,ink)
 			polygon(canvas,[[8,-3],[14,-3],[14,4],[8,4]],anchor,angle,Color("b7c5cb"))
@@ -144,5 +146,5 @@ static func paint(canvas:CanvasItem,id:String,row:int,index:int,attack:float=0.0
 				if reach>=10:
 					canvas.draw_polyline(PackedVector2Array([start+Vector2(6,1),start+Vector2(9,-3),start+Vector2(13,-4)]),Color("c2a7e4"),1)
 					px(canvas,32+reach,y+2,2,2,ivory)
-	if swinging and id in ["chef_crab","pirate_crab","heavenly_crab"]:
+	if swinging and (id in ["pirate_crab","heavenly_crab"] or (id=="chef_crab" and progress>.28 and progress<.8)):
 		canvas.draw_arc(Vector2(23,y+7)-Vector2(16,16),9,-.8,1.1,8,ivory if id=="chef_crab" else cyan,1)

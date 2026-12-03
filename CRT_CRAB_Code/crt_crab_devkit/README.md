@@ -20,9 +20,9 @@ ARCHIVE 已接入用户素材包的三层柜墙、远景与 12 类道具；[实�
 
 ## 开始游戏
 
-五条换装支路均可回访。新加入的玩家一号小蟹来自 ERROR 前厅的精准靶。暂停后点「更换服装」就能原地换装。[入口、实机图、参考与后续清单](docs/CHAPTER_WORKSHOPS.md)
+启动区新增夜班煎台。从上层接线送电，再到下层看准火候出螯翻饼，就能拿到厨师小蟹。暂停换装后可向右破箱、试铲。六条换装支路均可回访。[入口、实机图、参考与后续清单](docs/CHAPTER_WORKSHOPS.md)
 
-[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.02-r2/CRT-Crab-Tower-Windows-x64.zip)，完整解压后双击 **CRT-Crab-Tower.exe**。试玩包自带运行时。首次进入主菜单可开始冒险、换装或抽宠物。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
+[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.03/CRT-Crab-Tower-Windows-x64.zip)，完整解压后双击 **CRT-Crab-Tower.exe**。试玩包自带运行时。首次进入主菜单可开始冒险、换装或抽宠物。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
 
 从源码运行可用 Godot 4.7.2 打开 `project.godot` 后按 F5，或运行 `tools/setup.ps1` 后双击 `PLAY.cmd`。安装同版本官方导出模板后，可在 Godot 的“项目 → 导出”中选择 **Windows Desktop** 重新导出。分发时将 EXE、同名 PCK 和许可文本一起打包。
 

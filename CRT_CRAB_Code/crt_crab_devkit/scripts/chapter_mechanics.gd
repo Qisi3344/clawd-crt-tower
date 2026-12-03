@@ -6,6 +6,7 @@ var entries: Array = []
 var animals: Array[MechanicalAnimal] = []
 var switches: Dictionary = {}
 var clock := 0.0
+var griddle_flip_started := -1.0
 var boss: Node2D
 var colliders: Dictionary={}
 
@@ -78,7 +79,7 @@ func _physics_process(delta: float) -> void:
 func candidates() -> Array[Dictionary]:
 	var list: Array[Dictionary]=[]
 	for entry in entries:
-		if entry.type in ["puzzle","reflector","conveyor","magnet","stop","pulse","assembly","repair","insulator","inspect","diagnostic","spool_case","wave_dial"] or entry.has("required_hits"):
+		if entry.type in ["puzzle","reflector","conveyor","magnet","stop","pulse","assembly","repair","insulator","inspect","diagnostic","spool_case","wave_dial","griddle"] or entry.has("required_hits"):
 			list.append({"type":"mechanism","position":entry.get("control",entry.position),"object":entry,"prompt":"E  "+mechanism_prompt(entry)})
 	if is_instance_valid(boss): list.append_array(boss.candidates())
 	return list
@@ -92,6 +93,9 @@ func interact(entry: Dictionary) -> void:
 			return
 		"inspect","diagnostic":
 			world.message.emit(inspect_message(entry))
+		"griddle":
+			world.puzzle_feedback.emit(griddle_hint(entry))
+			return
 		"receiver":
 			world.puzzle_feedback.emit("母带录好了 · 音乐小蟹已收入衣橱" if world.flags.get(entry.flag,false) else "让镜子向下。在右台引出蝠鸣，或用手动试音键发出两声。")
 		"spool_case":
@@ -141,6 +145,7 @@ func mechanism_prompt(entry: Dictionary) -> String:
 	var label:=str(entry.get("label","操作机关"))
 	var id:=str(entry.id)
 	match str(entry.type):
+		"griddle": return "查看夜班煎台"
 		"receiver":
 			if entry.has("required_hits"): return "检查母带 [%d/%d]"%[int(entry.required_hits) if world.flags.get(entry.flag,false) else int(switches.get(id,0)),int(entry.required_hits)]
 		"spool_case": return "查看工装箱" if world.flags.get(entry.flag,false) else "检查卷盘卡扣"
@@ -166,6 +171,14 @@ func inspect_message(entry: Dictionary) -> String:
 	for flag in entry.get("watch_flags",[]):
 		if world.flags.get(flag,false): ready+=1
 	return str(entry.get("label","现场检测"))+" · %d / %d · "%[ready,entry.get("watch_flags",[]).size()]+str(entry.get("hint",""))
+
+func griddle_hint(entry: Dictionary) -> String:
+	if world.flags.get(entry.flag,false): return "夜班饼已出锅。可暂停换上厨师服，向右出螯破箱试铲。"
+	if not world.flags.get(entry.requires,false): return "煎台没电。回大厅，沿左侧上行梯接好维护线盒。"
+	return "等指针进入右边框内，亮出「翻」时在炉边出螯。错过可以再试。"
+
+func griddle_needle() -> int:
+	return roundi(24 * pingpong(clock / 1.4,1.0))
 
 func latch(flag: String) -> void:
 	if flag.is_empty() or world.flags.get(flag,false): return
@@ -266,6 +279,16 @@ func attack() -> void:
 			animal.stun=1.2;world.sound_requested.emit("hit")
 		if absf(offset.x)<31 and absf(offset.y)<25 and offset.x*world.player.facing>-5: animal.hit()
 	for entry in entries:
+		if entry.type=="griddle" and not world.flags.get(entry.flag,false):
+			var offset:=SideWorld.point(entry.position)-world.player.position
+			if absf(offset.x)>24 or absf(offset.y)>12: continue
+			if not world.flags.get(entry.requires,false) or griddle_needle()<17:
+				world.puzzle_feedback.emit(griddle_hint(entry))
+			else:
+				griddle_flip_started=clock
+				latch(entry.flag)
+				world.pickup_burst(SideWorld.point(entry.position)-Vector2(0,22))
+				world.puzzle_feedback.emit("翻面成功！获得厨师小蟹 · 暂停后可更换服装")
 		if entry.type=="break_panel" and SideWorld.point(entry.position).distance_to(p)<28:
 			if world.flags.get(entry.flag,false): continue
 			if entry.get("impact_only",false): world.message.emit("装甲板抵挡螯击 · 站到标记处诱导俯冲，锁定后移开")
@@ -303,6 +326,29 @@ func _draw() -> void:
 		var p:=SideWorld.point(entry.position)
 		var on: bool=bool(switches.get(entry.id,entry.get("on",false)))
 		match str(entry.type):
+			"griddle":
+				var powered:=bool(world.flags.get(entry.requires,false))
+				var served:=bool(world.flags.get(entry.flag,false))
+				var needle:=griddle_needle()
+				var ready:=powered and needle>=17
+				var metal:=Color("85919b")
+				draw_rect(Rect2(p+Vector2(-28,-63),Vector2(56,34)),ink)
+				draw_rect(Rect2(p+Vector2(-28,-63),Vector2(56,34)),metal,false,1)
+				draw_string(font,p+Vector2(-22,-49),"已出锅" if served else ("翻！" if ready else ("预热" if powered else "待送电")),HORIZONTAL_ALIGNMENT_LEFT,-1,12,green if served or ready else gold)
+				draw_rect(Rect2(p+Vector2(-21,-44),Vector2(28,9)),Color("384852"))
+				draw_rect(Rect2(p+Vector2(-3,-44),Vector2(9,9)),green if powered else metal,false,1)
+				if powered and not served: draw_rect(Rect2(p+Vector2(-20+needle,-46),Vector2(2,12)),Color("fff2c6"))
+				if served: draw_polyline(PackedVector2Array([p+Vector2(12,-41),p+Vector2(16,-37),p+Vector2(23,-45)]),green,2)
+				draw_rect(Rect2(p+Vector2(-25,-15),Vector2(50,14)),ink)
+				draw_rect(Rect2(p+Vector2(-26,-16),Vector2(52,3)),metal)
+				for x in [-18,-11,-4]: draw_rect(Rect2(p+Vector2(x,-10),Vector2(3,6)),gold if powered else metal)
+				draw_line(p+Vector2(9,-20),p+Vector2(21,-24),metal,3)
+				draw_rect(Rect2(p+Vector2(-17,-21),Vector2(29,5)),ink)
+				var flip:=clampf((clock-griddle_flip_started)/.48,0,1) if served and griddle_flip_started>=0 else 1.0
+				var lift:=roundi(sin(flip*PI)*12)
+				var width:=maxi(3,roundi(absf(cos(flip*PI))*20))
+				draw_rect(Rect2(p+Vector2(-3-width*.5,-23-lift),Vector2(width,3)),Color("cf894f") if served else Color("f1d69d"))
+				if served: draw_rect(Rect2(p+Vector2(-9,-25),Vector2(13,2)),Color("efbb74"))
 			"spool_case":
 				var opened: bool=world.flags.get(entry.flag,false)
 				var steel:=Color("85969b")

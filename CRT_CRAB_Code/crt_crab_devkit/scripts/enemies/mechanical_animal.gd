@@ -126,10 +126,14 @@ func _echo_bat() -> void:
 func _flea(delta: float) -> void:
 	var cycle:=fmod(time,1.4)
 	phase="cue" if cycle<.35 else "patrol"
-	if cycle>=.35 and fmod(time-delta,1.4)<.35 and is_on_floor(): velocity=Vector2(facing*40,-165)
+	if is_on_floor():
+		velocity.x=0
+		if cycle>=.35 and fmod(time-delta,1.4)<.35:
+			if absf(position.x-origin.x)>=20: facing=-int(signf(position.x-origin.x))
+			velocity=Vector2(facing*40,-165)
 	velocity.y=minf(velocity.y+580*delta,320)
 	move_and_slide()
-	if is_on_wall() or absf(position.x-origin.x)>40: facing*=-1
+	if is_on_wall(): facing=int(signf(get_wall_normal().x))
 
 func _spider(_delta: float) -> void:
 	position=origin+Vector2(sin(time*.7)*38,0)

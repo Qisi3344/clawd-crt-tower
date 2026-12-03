@@ -12,7 +12,7 @@ func bake() -> void:
 	viewport.disable_3d = true
 	viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	root.add_child(viewport)
-	for id in ["mecha_crab","lightning_crab","music_crab","academy_crab","player_one_crab"]:
+	for id in ["mecha_crab","lightning_crab","music_crab","academy_crab","player_one_crab","chef_crab"]:
 		for row in 6:
 			for index in 8:
 				var tile := Node2D.new()

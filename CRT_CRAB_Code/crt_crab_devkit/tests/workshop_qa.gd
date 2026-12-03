@@ -133,8 +133,11 @@ func returning_academy_player() -> void:
 	old.wardrobe.owned.erase("academy_crab")
 	old.flags.error_owl_precision=true
 	old.wardrobe.owned.erase("player_one_crab")
+	old.flags.boot_service_power=true
+	old.wardrobe.owned.erase("chef_crab")
 	check("write a pre-outfit cabinet save to the isolated test file",game.save.commit(old))
 	game.save.load_progress()
+	check("returning players with power can still earn the griddle reward",not game.save.data.wardrobe.owned.has("chef_crab") and game.save.data.flags.get("boot_service_power",false))
 	check("a previously broken precision target grants 1P gear once on load",game.save.data.wardrobe.owned.count("player_one_crab")==1)
 	check("an old cabinet save gains the outfit once and keeps equipment and crystals",game.save.data.wardrobe.owned.count("academy_crab")==1 and game.save.data.wardrobe.equipped==old.wardrobe.equipped and game.save.data.crystals==old.crystals)
 	game.begin_adventure(false)

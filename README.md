@@ -1,8 +1,8 @@
 # CRT小蟹闯塔记
 
-**[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.02-r2/CRT-Crab-Tower-Windows-x64.zip)**。完整解压 ZIP，双击 `CRT-Crab-Tower.exe`。首次试玩欢迎记录在哪台电脑第一次卡住、当时想做什么，以及最喜欢哪个机关。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
+**[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.03/CRT-Crab-Tower-Windows-x64.zip)**。完整解压 ZIP，双击 `CRT-Crab-Tower.exe`。首次试玩欢迎记录在哪台电脑第一次卡住、当时想做什么，以及最喜欢哪个机关。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
 
-错误隔离区前厅有一块 1P 装甲靶。引猫头鹰俯冲命中，可拿到玩家一号小蟹。下层 A 门接通后，沿亮起的线路可回前厅。现在五条探索路线可以解锁服装，暂停即可原地换装。[入口、出招动图和试玩待办](CRT_CRAB_Code/crt_crab_devkit/docs/CHAPTER_WORKSHOPS.md)
+启动区新增夜班煎台。从上层接线送电，再到下层看准火候出螯翻饼，就能拿到厨师小蟹。暂停换装后可向右破箱、试铲。六条换装支路均可回访。[入口、出招动图和试玩待办](CRT_CRAB_Code/crt_crab_devkit/docs/CHAPTER_WORKSHOPS.md)
 
 首轮试玩与设备验收见[11 月 30 日交接清单](CRT_CRAB_Code/crt_crab_devkit/docs/HANDOFF_2026-11-30.md)，里面有首轮试玩安排、待验收的设备和 BOOT 美术 PR，以及改完后的回归命令。
 

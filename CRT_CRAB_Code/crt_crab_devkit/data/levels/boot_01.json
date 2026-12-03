@@ -317,15 +317,30 @@
       ],
       "label": "接通维护线盒",
       "flag": "boot_service_power",
-      "success": "维护灯已亮 · 左侧检修舱的闸门已打开。"
+      "success": "维护灯已亮 · 左侧检修舱已开，下层夜班煎台已送电。"
+    },
+    {
+      "id": "boot_griddle",
+      "type": "griddle",
+      "position": [215, 448],
+      "requires": "boot_service_power",
+      "flag": "boot_night_shift",
+      "outfit_station": true
     }
   ],
-  "animals": [],
+  "animals": [
+    {
+      "id": "boot_capacitor_flea",
+      "species": "flea",
+      "position": [326, 448],
+      "health": 1
+    }
+  ],
   "signs": [
     [
-      188,
-      396,
-      "封存线路 / 修复后形成回环"
+      294,
+      388,
+      "修好回收线路 →"
     ],
     [
       42,
@@ -335,7 +350,7 @@
     [
       42,
       178,
-      "↓ 回访线路井"
+      "↓ 线路井 · 夜班煎台"
     ],
     [
       538,
@@ -469,7 +484,7 @@
         112,
         208
       ],
-      "label": "↓ 回访线路井",
+      "label": "↓ 线路井 · 夜班煎台",
       "requires": "",
       "bidirectional": true
     },

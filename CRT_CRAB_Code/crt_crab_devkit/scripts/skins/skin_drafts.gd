@@ -91,7 +91,8 @@ static func paint(canvas:CanvasItem,id:String,row:int,index:int,attack:float=0.0
 	var anchor:=Vector2(28,y+7)
 	match id:
 		"pirate_crab":
-			var angle:float=lerpf(-1.0,.9,progress) if swinging else -.5
+			var angle:float=-.5+sin(progress*PI)*.95-sin(progress*TAU)*.85
+			anchor.y-=roundi(3*maxf(0,sin(angle)))
 			polygon(canvas,[[0,-1],[5,-1],[5,2],[0,2]],anchor,angle,Color("b88c5b"))
 			polygon(canvas,[[4,-3],[6,-3],[6,4],[4,4]],anchor,angle,Color("b88c5b"))
 			polygon(canvas,[[6,-1],[14,-1],[18,-4],[17,1],[13,3],[6,2]],anchor,angle,ink)

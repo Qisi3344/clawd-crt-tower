@@ -65,5 +65,12 @@
     "price": 0,
     "condition": "boot_night_shift",
     "hint": "去启动区接好上层维护线盒，再到大厅左梯下方的夜班煎台，看准火候出螯翻饼。"
+  },
+  {
+    "id": "pirate_crab",
+    "name": "海盗小蟹",
+    "price": 0,
+    "condition": "popup_sail_locker",
+    "hint": "从弹窗大厅左梯上到缓存夹层。用绞盘固定丝桥，跳上右边的旧帆台开箱。"
   }
 ]

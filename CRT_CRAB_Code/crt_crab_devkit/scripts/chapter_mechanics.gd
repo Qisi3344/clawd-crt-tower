@@ -41,11 +41,11 @@ func _physics_process(delta: float) -> void:
 				var active:bool=not world.flags.get(entry.get("disabled_by",""),false) and fmod(clock,3.2)>=.7 and fmod(clock,3.2)<1.5
 				colliders[entry.id].set_deferred("disabled",not active)
 			"web_bridge":
-				var active:=false
+				var active:=bool(world.flags.get(entry.get("mooring",""),false))
 				for animal in animals:
 					if is_instance_valid(animal) and animal.species=="spider" and animal.phase=="weave" and absf(animal.position.x-p.x)<20: active=true
 				colliders[entry.id].set_deferred("disabled",not active)
-				if world.flags.get(entry.flag,false)!=active: world.flags[entry.flag]=active;world.progress_changed.emit()
+				world.flags[entry.flag]=active
 			"crusher":
 				if crusher_active(entry):
 					var rect:=Rect2(p.x-14,p.y-28,28,28)
@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 func candidates() -> Array[Dictionary]:
 	var list: Array[Dictionary]=[]
 	for entry in entries:
-		if entry.type in ["puzzle","reflector","conveyor","magnet","stop","pulse","assembly","repair","insulator","inspect","diagnostic","spool_case","wave_dial","griddle"] or entry.has("required_hits"):
+		if entry.type in ["puzzle","reflector","conveyor","magnet","stop","pulse","assembly","repair","insulator","inspect","diagnostic","spool_case","wave_dial","griddle","sail_locker"] or entry.has("required_hits") or entry.has("mooring"):
 			list.append({"type":"mechanism","position":entry.get("control",entry.position),"object":entry,"prompt":"E  "+mechanism_prompt(entry)})
 	if is_instance_valid(boss): list.append_array(boss.candidates())
 	return list
@@ -95,6 +95,23 @@ func interact(entry: Dictionary) -> void:
 			world.message.emit(inspect_message(entry))
 		"griddle":
 			world.puzzle_feedback.emit(griddle_hint(entry))
+			return
+		"web_bridge":
+			if world.flags.get(entry.mooring,false):
+				world.puzzle_feedback.emit("丝桥已固定。跳上桥面，再向右跳到帆台。")
+			elif world.flags.get(entry.flag,false) or world.state.defeated.has(entry.spider):
+				latch(entry.mooring)
+				world.puzzle_feedback.emit("绞盘扣紧！跳上丝桥，再向右跳到帆台。")
+			else:
+				world.puzzle_feedback.emit("等蜘蛛接好线，桥面连成实线时按互动扣紧绞盘。")
+			return
+		"sail_locker":
+			if world.flags.get(entry.flag,false): world.puzzle_feedback.emit("帆箱已空 · 海盗小蟹已收入衣橱。")
+			elif world.player.is_on_floor() and absf(world.player.position.y-SideWorld.point(entry.position).y)<4:
+				latch(entry.flag)
+				world.pickup_burst(SideWorld.point(entry.position)-Vector2(0,15))
+				world.puzzle_feedback.emit("帆箱已打开！获得海盗小蟹 · 暂停后可更换服装")
+			else: world.puzzle_feedback.emit("先站稳在帆台上，再打开帆箱。")
 			return
 		"receiver":
 			world.puzzle_feedback.emit("母带录好了 · 音乐小蟹已收入衣橱" if world.flags.get(entry.flag,false) else "让镜子向下。在右台引出蝠鸣，或用手动试音键发出两声。")
@@ -146,6 +163,11 @@ func mechanism_prompt(entry: Dictionary) -> String:
 	var id:=str(entry.id)
 	match str(entry.type):
 		"griddle": return "查看夜班煎台"
+		"web_bridge":
+			if world.flags.get(entry.mooring,false): return "查看固定丝桥"
+			if world.state.defeated.has(entry.spider): return "手动收绳"
+			return "扣紧丝桥绞盘" if world.flags.get(entry.flag,false) else "检查松绳"
+		"sail_locker": return "查看空帆箱" if world.flags.get(entry.flag,false) else "打开旧帆箱"
 		"receiver":
 			if entry.has("required_hits"): return "检查母带 [%d/%d]"%[int(entry.required_hits) if world.flags.get(entry.flag,false) else int(switches.get(id,0)),int(entry.required_hits)]
 		"spool_case": return "查看工装箱" if world.flags.get(entry.flag,false) else "检查卷盘卡扣"
@@ -411,7 +433,42 @@ func _draw() -> void:
 				if warning: draw_line(p-Vector2(10,0),p+Vector2(10,0),gold,1)
 			"web_bridge":
 				var active:bool=world.flags.get(entry.flag,false)
-				draw_line(p-Vector2(24,4),p+Vector2(24,-4),green if active else Color("526471"),3 if active else 1)
+				var deck:=p-Vector2(0,8)
+				for x in range(-24,24,6):
+					var width:=6 if active else 3
+					draw_rect(Rect2(deck+Vector2(x,-1),Vector2(width,5)),ink)
+					draw_rect(Rect2(deck+Vector2(x,0),Vector2(width,2)),green if active else Color("a392aa"))
+				for x in [-24,23]: draw_rect(Rect2(deck+Vector2(x,-3),Vector2(2,7)),gold)
+				if entry.has("mooring"):
+					var hub:=SideWorld.point(entry.control)-Vector2(0,12)
+					var locked:=bool(world.flags.get(entry.mooring,false))
+					draw_line(hub,deck-Vector2(24,0),ink,4)
+					draw_line(hub,deck-Vector2(24,0),green if active else gold,1)
+					draw_rect(Rect2(hub+Vector2(-8,4),Vector2(16,8)),ink)
+					draw_circle(hub,9,ink)
+					draw_circle(hub,6,green if locked else gold,false,2)
+					draw_line(hub,hub+Vector2(5,-5 if locked else 4),Color.WHITE,2)
+			"sail_locker":
+				var open:=bool(world.flags.get(entry.flag,false))
+				# Rigging and deck sit behind the chest, level with the one-way shelf.
+				var mast:=p+Vector2(21,-51)
+				draw_line(mast,p+Vector2(21,2),ink,4)
+				draw_line(mast+Vector2(-1,2),p+Vector2(20,-1),Color("ae8e68"),1)
+				draw_line(mast,p+Vector2(-35,0),ink,2)
+				var sail:=PackedVector2Array([mast+Vector2(-4,4),p+Vector2(-22,-20),p+Vector2(-12,-22),p+Vector2(-10,-19),p+Vector2(17,-23)])
+				draw_colored_polygon(sail,Color("dec8a3"))
+				draw_polyline(sail,Color("735762"),1)
+				draw_line(mast+Vector2(-6,9),p+Vector2(3,-22),Color("b79883"),1)
+				draw_colored_polygon(PackedVector2Array([mast+Vector2(1,0),mast+Vector2(18,3),mast+Vector2(1,8)]),Color("dd856b"))
+				draw_rect(Rect2(p+Vector2(-46,0),Vector2(77,4)),Color("553e48"))
+				for x in range(-44,30,12): draw_rect(Rect2(p+Vector2(x,0),Vector2(10,2)),Color("b99273"))
+				draw_rect(Rect2(p-Vector2(15,17),Vector2(30,17)),ink)
+				draw_rect(Rect2(p-Vector2(13,13),Vector2(26,11)),Color("855c55"))
+				if open: draw_rect(Rect2(p-Vector2(14,22),Vector2(27,8)),Color("4e3643"))
+				draw_rect(Rect2(p-Vector2(15,25 if open else 19),Vector2(30,6)),gold)
+				for x in [-10,8]: draw_rect(Rect2(p+Vector2(x,-14),Vector2(3,12)),gold.darkened(.2))
+				if open: draw_polyline(PackedVector2Array([p+Vector2(-4,-10),p+Vector2(-1,-7),p+Vector2(5,-13)]),green,2)
+				else: draw_rect(Rect2(p+Vector2(-2,-15),Vector2(5,5)),gold)
 			"reflector":
 				var orientation:=int(switches.get(entry.id,0))%3
 				var output:Vector2=[Vector2.UP,Vector2.DOWN,Vector2.LEFT][orientation]

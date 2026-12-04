@@ -120,7 +120,82 @@ func _run() -> void:
 	check("real save reload retains both earned suits and equipped choice",reload.data.wardrobe==game.save.data.wardrobe and reload.data.wardrobe.owned.count("mecha_crab")==1 and reload.data.wardrobe.equipped=="lightning_crab")
 	if not failed: await master_tape_route()
 	if not failed: await returning_academy_player()
+	if not failed: await sail_locker_route()
 	finish()
+
+func sail_locker_route() -> void:
+	game.return_to_title()
+	game.save.data.active="POP-UP"
+	game.save.data.screen_unlocked["POP-UP"]=true
+	game.save.data.screen_unlock_seen["POP-UP"]=true
+	game.begin_adventure(false)
+	await frames(12)
+	await walk_to(112)
+	await press("move_up",305)
+	await walk_to(147)
+	var world:SideWorld=game.world
+	check("loft ladder reaches the pirate winch",world.current_area=="loft" and world.nearest.get("object",{}).get("id","")=="spider_bridge")
+	if failed: return
+	game._checkpoint()
+	var old:Dictionary=game.save.data.duplicate(true)
+	for i in 540:
+		if not world.flags.get("popup_wire_live",false): break
+		await frames(1)
+	await press("interact")
+	check("slack bridge gives a clue and keeps the outfit locked",not world.flags.get("popup_web_moored",false) and not game.save.data.wardrobe.owned.has("pirate_crab") and game.hud.toast_label.text.contains("蜘蛛"))
+	if visual: await snap_screen("sail-slack")
+	for i in 900:
+		if world.flags.get("popup_wire_live",false): break
+		await frames(1)
+	await press("interact")
+	await frames(140)
+	check("winch holds the bridge through the next spider phase",world.flags.get("popup_web_moored",false) and not world.mechanisms.colliders.spider_bridge.disabled)
+	if failed: return
+	game.return_to_title()
+	game.begin_adventure(false)
+	await frames(12)
+	world=game.world
+	check("reloading at the winch keeps the bridge fixed",world.flags.get("popup_web_moored",false) and not world.mechanisms.colliders.spider_bridge.disabled)
+	await walk_to(177)
+	await press("jump")
+	for i in 80:
+		if game.world.player.is_on_floor() and absf(game.world.player.position.y-120)<2: break
+		await frames(1)
+	check("first jump lands on the actual silk bridge",absf(world.player.position.y-120)<2 and world.player.is_on_floor())
+	if failed: return
+	if visual: await snap_screen("sail-bridge")
+	await walk_to(190)
+	Input.action_press("move_right")
+	await press("jump",29)
+	Input.action_release("move_right")
+	await frames(22)
+	await walk_to(243)
+	check("second jump lands by the sail locker",absf(world.player.position.y-88)<2 and world.nearest.get("object",{}).get("id","")=="sail_locker")
+	if failed: return
+	await tap_interact()
+	check("touch opens the locker without collecting the original loft chest",game.save.data.wardrobe.owned.count("pirate_crab")==1 and not game.save.data.collected.has("popup_hidden"))
+	if failed: return
+	if visual: await snap_screen("sail-locker")
+	await press("interact")
+	check("opening the sail locker twice awards one outfit",game.save.data.wardrobe.owned.count("pirate_crab")==1 and game.hud.toast_label.text.contains("已空"))
+	game.hud.set_paused(true)
+	game.hud.show_pause_page("wardrobe")
+	await activate(pause_button("海盗小蟹"))
+	await frames(4)
+	check("pirate equips on the sail deck without moving",game.world==world and absf(world.player.position.y-88)<2 and world.player.sprite.texture.atlas.resource_path.ends_with("/pirate_crab.png"))
+	await attack_cycle("pirate_crab")
+	var disk:=SaveStore.new()
+	disk.path=game.save.path
+	disk.load_progress()
+	check("sail locker reward and equipped pirate survive disk reload",disk.data.flags.get("popup_sail_locker",false) and disk.data.wardrobe.equipped=="pirate_crab")
+	game.return_to_title()
+	old.worlds.popup_01.defeated.append("cache_cable_spider")
+	game.save.commit(old)
+	game.begin_adventure(false)
+	await frames(12)
+	check("old defeated-spider save offers the manual winch",game.world.nearest.get("prompt","").contains("手动收绳"))
+	await tap_interact()
+	check("manual winding restores the crossing without giving the outfit",game.world.flags.get("popup_web_moored",false) and not game.world.mechanisms.colliders.spider_bridge.disabled and not game.save.data.wardrobe.owned.has("pirate_crab"))
 
 func returning_academy_player() -> void:
 	game.return_to_title()

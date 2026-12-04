@@ -1,8 +1,8 @@
 # CRT小蟹闯塔记
 
-**[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.03/CRT-Crab-Tower-Windows-x64.zip)**。完整解压 ZIP，双击 `CRT-Crab-Tower.exe`。首次试玩欢迎记录在哪台电脑第一次卡住、当时想做什么，以及最喜欢哪个机关。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
+**[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.04/CRT-Crab-Tower-Windows-x64.zip)**。完整解压 ZIP，双击 `CRT-Crab-Tower.exe`。首次试玩欢迎记录在哪台电脑第一次卡住、当时想做什么，以及最喜欢哪个机关。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
 
-启动区新增夜班煎台。从上层接线送电，再到下层看准火候出螯翻饼，就能拿到厨师小蟹。暂停换装后可向右破箱、试铲。六条换装支路均可回访。[入口、出招动图和试玩待办](CRT_CRAB_Code/crt_crab_devkit/docs/CHAPTER_WORKSHOPS.md)
+第三章 POP-UP 新增旧帆台。等蜘蛛接好丝桥，扣紧绞盘，分两跳登台开帆箱，即可原地换上海盗小蟹、试挥弯刀。六章里现在有七条可回访的换装支路。[入口、出招动图和试玩待办](CRT_CRAB_Code/crt_crab_devkit/docs/CHAPTER_WORKSHOPS.md)
 
 首轮试玩与设备验收见[11 月 30 日交接清单](CRT_CRAB_Code/crt_crab_devkit/docs/HANDOFF_2026-11-30.md)，里面有首轮试玩安排、待验收的设备和 BOOT 美术 PR，以及改完后的回归命令。
 

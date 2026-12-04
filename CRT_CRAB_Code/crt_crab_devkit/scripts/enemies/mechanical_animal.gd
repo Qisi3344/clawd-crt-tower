@@ -136,8 +136,10 @@ func _flea(delta: float) -> void:
 	if is_on_wall(): facing=int(signf(get_wall_normal().x))
 
 func _spider(_delta: float) -> void:
-	position=origin+Vector2(sin(time*.7)*38,0)
-	phase="weave" if fmod(time,4)<2 and stun<=0 else "patrol"
+	var cycle:=fmod(time,4)
+	# Stop over the bridge to weave, then patrol away and back to its anchor.
+	position=origin-Vector2(38*sin(PI*clampf((cycle-1.65)/2.35,0,1)),0)
+	phase="weave" if cycle<1.65 and stun<=0 else "patrol"
 	if phase=="weave" and absf(system.world.player.position.x-position.x)<7 and system.world.player.position.y>position.y and system.world.player.position.y<position.y+100:
 		system.world.player.velocity.x*=.55
 

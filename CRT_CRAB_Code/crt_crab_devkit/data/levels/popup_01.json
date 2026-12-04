@@ -153,7 +153,8 @@
       80,
       12,
       true
-    ]
+    ],
+    [213, 88, 77, 10, true]
   ],
   "ladders": [
     {
@@ -453,7 +454,18 @@
         128
       ],
       "flag": "popup_wire_live",
+      "control": [147, 160],
+      "mooring": "popup_web_moored",
+      "spider": "cache_cable_spider",
       "legacy_room": "loft"
+    },
+    {
+      "id": "sail_locker",
+      "type": "sail_locker",
+      "position": [259, 88],
+      "control": [245, 88],
+      "flag": "popup_sail_locker",
+      "outfit_station": true
     },
     {
       "id": "popup_fuse_reader",
@@ -565,7 +577,7 @@
     [
       74,
       404,
-      "↑ 缓存夹层"
+      "↑ 缓存夹层 · 旧帆台"
     ],
     [
       74,
@@ -743,7 +755,7 @@
         112,
         448
       ],
-      "label": "↑ 缓存夹层",
+      "label": "↑ 缓存夹层 · 旧帆台",
       "requires": "",
       "bidirectional": true
     },

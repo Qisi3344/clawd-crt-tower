@@ -253,7 +253,7 @@ func _process(delta: float) -> void:
 	tutorial_label.text=game.tutorial.prompt(game.world) if playable and prompt_label.text.is_empty() else ""
 	prompt_label.visible=playable and not prompt_label.text.is_empty()
 	tutorial_label.visible=playable and not tutorial_label.text.is_empty()
-	toast_label.visible=toast_time>0 and (notice_priority>=80 or (playable and prompt_label.text.is_empty() and tutorial_label.text.is_empty()))
+	toast_label.visible=toast_time>0 and (not paused or notice_priority>=100) and (notice_priority>=80 or (playable and prompt_label.text.is_empty() and tutorial_label.text.is_empty()))
 	if notice_priority>=80 and toast_time>0: prompt_label.hide();tutorial_label.hide()
 	if map_open: map_view.queue_redraw()
 	cursor_time += delta
@@ -442,6 +442,7 @@ func _configure_pause_pages(column: VBoxContainer) -> void:
 		pause_pages[child]=page_id
 	_page_button(column,"操作指南","main",func():show_detail(get_parent().tutorial.guide()))
 	_page_button(column,"当前任务 / 关卡信息","main",func():show_detail(objective.text+"\n\n"+collection_label.text))
+	_page_button(column,"更换服装","main",func():show_pause_page("wardrobe"))
 	_page_button(column,"游戏设置","main",func():show_pause_page("settings"))
 	_page_button(column,"复位当前谜题","main",func():reset_confirm.popup_centered(Vector2i(460,160)))
 	_page_button(column,"操作与新手提示","settings",func():show_pause_page("controls"))
@@ -455,6 +456,13 @@ func _configure_pause_pages(column: VBoxContainer) -> void:
 	_page_button(column,"重新查看教学提示","controls",func():get_parent().save.data.tutorial.completed.clear();get_parent().save.data.tutorial.skipped=false;get_parent()._checkpoint();show_pause_page("main"))
 	credits_button=_page_button(column,"素材署名","settings",func():credits_dialog.popup_centered(Vector2i(530,330)))
 	_page_button(column,"返回暂停","settings",func():show_pause_page("main"))
+	var wardrobe_title:=_label("更换服装 · 选择后原地继续",20)
+	column.add_child(wardrobe_title)
+	pause_pages[wardrobe_title]="wardrobe"
+	for item in Cosmetics.catalog():
+		var button:=_page_button(column,item.name,"wardrobe",func():get_parent().equip_in_field(item.id))
+		button.set_meta("outfit",item)
+	_page_button(column,"返回暂停","wardrobe",func():show_pause_page("main"))
 	for page_id in ["controls","audio","video"]: _page_button(column,"返回设置",page_id,func():show_pause_page("settings"))
 	detail_text=_label("",20);detail_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(detail_text);pause_pages[detail_text]="detail"
 	_page_button(column,"返回暂停","detail",func():show_pause_page("main"))
@@ -463,9 +471,18 @@ func _configure_pause_pages(column: VBoxContainer) -> void:
 
 func show_pause_page(value: String) -> void:
 	pause_page_id=value
-	for control in pause_pages: control.visible=pause_pages[control] in [value,"common"]
 	for control in pause_pages:
-		if control.visible and control is Button: control.grab_focus();break
+		control.visible=pause_pages[control] in [value,"common"]
+		if control.visible and control.has_meta("outfit"):
+			var item:Dictionary=control.get_meta("outfit")
+			var wardrobe:Dictionary=get_parent().save.data.wardrobe
+			control.visible=wardrobe.owned.has(item.id)
+			if control.visible:
+				control.disabled=wardrobe.equipped==item.id
+				control.text=item.name+(" · 已装备" if control.disabled else "")
+				control.icon=Cosmetics.frame(item.id,0)
+	for control in pause_pages:
+		if control.visible and control is Button and not control.disabled: control.grab_focus();break
 
 func show_detail(text: String) -> void:
 	detail_text.text=get_parent().controls.hint(text);show_pause_page("detail")
@@ -474,7 +491,9 @@ func _build_local_map(root: Control) -> void:
 	map_panel=_panel(Color("292033f5"));map_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);map_panel.offset_left=30;map_panel.offset_right=-30;map_panel.offset_top=85;map_panel.offset_bottom=-25;root.add_child(map_panel)
 	var col:=VBoxContainer.new();map_panel.add_child(col);col.add_child(_label("关卡内部地图 · 已探索区域",24,Color("e89aaa")))
 	map_view=LocalMapView.new();map_view.size_flags_vertical=Control.SIZE_EXPAND_FILL;col.add_child(map_view)
-	col.add_child(_label("粉点：当前位置   青方块：已开宝箱   通路：青色通行 / 金色条件门",16))
+	var legend:=_label("粉点 你　方块 宝箱　通路 青色通行 / 金色条件门　衣架 待领 / 带勾已领",16)
+	legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(legend)
 	map_back=Button.new();map_back.text="返回闯关  M / Esc";map_back.pressed.connect(func():get_parent().toggle_local_map());col.add_child(map_back);map_panel.hide()
 
 func refresh_controls() -> void:

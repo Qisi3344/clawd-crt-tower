@@ -1,8 +1,10 @@
 # CRT小蟹闯塔记
 
-**[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.11.30/CRT-Crab-Tower-Windows-x64.zip)**。完整解压 ZIP，双击 `CRT-Crab-Tower.exe`。首次试玩欢迎记录在哪台电脑第一次卡住、当时想做什么，以及最喜欢哪个机关。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
+**[下载 Windows 64 位试玩包](https://github.com/Qisi3344/clawd-crt-tower/releases/download/playtest-2026.12.04/CRT-Crab-Tower-Windows-x64.zip)**。完整解压 ZIP，双击 `CRT-Crab-Tower.exe`。首次试玩欢迎记录在哪台电脑第一次卡住、当时想做什么，以及最喜欢哪个机关。[提交试玩反馈](https://github.com/Qisi3344/clawd-crt-tower/issues/new?template=playtest.md)
 
-继续开发请看[11 月 30 日交接清单](CRT_CRAB_Code/crt_crab_devkit/docs/HANDOFF_2026-11-30.md)，里面有首轮试玩安排、待验收的设备和 BOOT 美术 PR，以及改完后的回归命令。
+第三章 POP-UP 新增旧帆台。等蜘蛛接好丝桥，扣紧绞盘，分两跳登台开帆箱，即可原地换上海盗小蟹、试挥弯刀。六章里现在有七条可回访的换装支路。[入口、出招动图和试玩待办](CRT_CRAB_Code/crt_crab_devkit/docs/CHAPTER_WORKSHOPS.md)
+
+首轮试玩与设备验收见[11 月 30 日交接清单](CRT_CRAB_Code/crt_crab_devkit/docs/HANDOFF_2026-11-30.md)，里面有首轮试玩安排、待验收的设备和 BOOT 美术 PR，以及改完后的回归命令。
 
 六关现已改为连续的分层地图，加入键鼠/触屏选择、横屏双指操作、渐进教程、探索地图、区域复位与旧存档迁移；原剧情、九箱及核心 A→B→C 保留。[本轮交付与通关录像](CRT_CRAB_Code/crt_crab_devkit/docs/EXPLORATION_CONTROLS_REPORT.md)。Windows 仍使用原 `PLAY.cmd` 启动。
 

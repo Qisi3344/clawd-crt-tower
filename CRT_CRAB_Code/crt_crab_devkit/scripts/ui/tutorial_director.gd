@@ -2,6 +2,8 @@ class_name TutorialDirector
 extends RefCounted
 
 const TEXT := {
+	"spool_case":["朝工装箱出螯，把卷盘蟹推过去","朝工装箱出螯，把卷盘蟹推过去"],
+	"wave_dial":["转动两台旋钮，让下排波形和上排一致","转动两台旋钮，让下排波形和上排一致"],
 	"dash":["Shift · 闪避","点闪避 · 短距离冲出"],
 	"move":["A / D · 移动","拖动左侧摇杆 · 移动"],"jump":["空格 · 起跳并安全落地","点跳跃 · 起跳并安全落地"],
 	"push":["按住 E + 方向 · 推拉箱石","按住互动 + 摇杆 · 推拉箱石"],"ladder":["W / S · 沿梯子攀爬","摇杆上下 · 沿梯子攀爬"],
@@ -36,7 +38,9 @@ func prompt(world: SideWorld) -> String:
 	if world.screen_id=="BOOT" and not completed.has("move"): candidate="move"
 	for zone in world.definition.get("tutorial_zones",[]):
 		var rect:=Rect2(zone.rect[0],zone.rect[1],zone.rect[2],zone.rect[3])
-		if rect.has_point(world.player.position) and not completed.has(zone.id): candidate=str(zone.id);break
+		if rect.has_point(world.player.position) and not completed.has(zone.id):
+			if zone.has("hint"): return str(zone.hint)
+			candidate=str(zone.id);break
 	if candidate.is_empty() and not world.nearest.is_empty():
 		if world.nearest.type=="chest": candidate="chest"
 		if world.nearest.type=="portal": candidate="travel"

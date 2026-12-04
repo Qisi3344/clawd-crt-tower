@@ -2,11 +2,13 @@
 from pathlib import Path
 from PIL import Image, ImageDraw
 import math
+import sys
 
 OUT = Path(__file__).resolve().parents[1] / 'assets' / 'pixel'
 OUT.mkdir(parents=True, exist_ok=True)
 atlas = Image.new('RGBA', (256, 544))
 INK = '#152130'
+ATTACK_BOB = (1, 0, -1, -2, -1, 0, 1, 0)
 
 for row in range(17):
     for frame in range(8):
@@ -14,7 +16,7 @@ for row in range(17):
         d = ImageDraw.Draw(im)
         if row <= 5:
             bob = (frame % 4 in (1, 3)) if row in (1, 4) else 0
-            y = 10 - int(bob)
+            y = 10 - int(bob) + (ATTACK_BOB[frame] if row==3 else 0)
             d.rectangle((7,y,24,y+12), fill=INK)
             d.rectangle((8,y+1,23,y+11), fill='#d97757')
             d.rectangle((9,y+1,22,y+2), fill='#f4aa76')
@@ -25,11 +27,18 @@ for row in range(17):
                 d.rectangle((x,23-lift,x+1,25-lift),fill='#c9694b')
             for x in (3,25):
                 arm_y = y+5
-                reach = 2 if row==3 else 0
+                reach = (-2, 0, 2, 3, 3, 2, 0, -1)[frame] if row==3 else 0
+                if row==3 and x==25:
+                    arm_y += (2, 1, -1, -2, -1, 0, 1, 1)[frame]
+                    d.line((23,y+7,x+reach+1,arm_y+3),fill='#a9513f',width=3)
                 xx = x+reach if x==25 else x
                 d.rectangle((xx,arm_y,xx+3,arm_y+5),fill=INK)
                 d.rectangle((xx,arm_y+1,xx+3,arm_y+3),fill='#e18c62')
                 d.point((xx+1,arm_y),fill='#f5b486')
+                if row==3 and x==25:
+                    gape = (0, 2, 3, 2, 0, 0, 1, 0)[frame]
+                    d.line((xx+1,arm_y+1,xx+3,arm_y-gape),fill='#f5b486',width=2)
+                    d.line((xx+1,arm_y+4,xx+3,arm_y+3+gape),fill='#e18c62',width=2)
             for x in (12,19):
                 if row==5:
                     d.line((x,y+4,x+1,y+6),fill=INK)
@@ -37,8 +46,9 @@ for row in range(17):
                 else:
                     d.rectangle((x,y+4,x+1,y+7),fill='#27304b')
                     d.point((x,y+4),fill='#fff3d4')
-            if row==3:
-                d.arc((22,6,31,24),-70,75,fill='#f7e6aa',width=2)
+            if row==3 and 1 <= frame <= 5:
+                start, end = [(0,0),(-86,-46),(-80,12),(-70,70),(-5,82),(45,82)][frame]
+                d.arc((20,5,31,25),start,end,fill='#f7e6aa',width=2)
         elif row in (6,7):
             d.rectangle((5,13,26,27),fill=INK)
             d.rectangle((6,14,25,26),fill='#ae7650')
@@ -121,7 +131,7 @@ for skin_id in ['classic_orange',*skin_palettes]:
         for row in range(6):
             for frame in range(8):
                 x=frame*32
-                y=row*32+10-int(row in (1,4) and frame%4 in (1,3))
+                y=row*32+10-int(row in (1,4) and frame%4 in (1,3))+(ATTACK_BOB[frame] if row==3 else 0)
                 if skin_id=='silver_shell':
                     art.rectangle((x+10,y+3,x+21,y+5),fill='#152130');art.point((x+12,y+3),fill='#d5efed')
                 elif skin_id=='cyber_crab':
@@ -132,6 +142,8 @@ for skin_id in ['classic_orange',*skin_palettes]:
                     art.rectangle((x+23,y+3,x+25,y+4),fill='#b26f9f')
     skin.save(skin_dir/(skin_id+'.png'))
 
+if '--crab-only' in sys.argv:
+    raise SystemExit(0)
 
 tiles=Image.new('RGBA',(128,32))
 d=ImageDraw.Draw(tiles)

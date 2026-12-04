@@ -21,6 +21,56 @@
     "id": "glitch_crab",
     "name": "故障蟹",
     "price": 0,
-    "condition": "archive_hidden"
+    "condition": "archive_hidden",
+    "hint": "在档案区打开隐藏宝箱。"
+  },
+  {
+    "id": "mecha_crab",
+    "name": "机甲小蟹",
+    "price": 0,
+    "condition": "recycle_spool_released",
+    "hint": "去回收区，从分拣大厅左梯上到卷盘工位，借卷盘蟹撞开工装箱。"
+  },
+  {
+    "id": "lightning_crab",
+    "name": "闪电小蟹",
+    "price": 0,
+    "condition": "signal_wave_matched",
+    "hint": "去信号区，从诊断台左梯下到绝缘水道，调准两台示波器。"
+  },
+  {
+    "id": "music_crab",
+    "name": "音乐小蟹",
+    "price": 0,
+    "condition": "error_master_tape",
+    "hint": "去错误隔离区，从前厅左梯上到核心观察环，让母带录下两声反射回波。"
+  },
+  {
+    "id": "academy_crab",
+    "name": "魔法学院小蟹",
+    "price": 0,
+    "condition": "archive_cabinet_open",
+    "hint": "去档案区的上层检索桥。找回入库回执，用架号补全柜锁密码。"
+  },
+  {
+    "id": "player_one_crab",
+    "name": "玩家一号小蟹",
+    "price": 0,
+    "condition": "error_owl_precision",
+    "hint": "去错误隔离区的蓝屏前厅。站到 1P 靶前，等猫头鹰亮出瞄准线再闪开。"
+  },
+  {
+    "id": "chef_crab",
+    "name": "厨师小蟹",
+    "price": 0,
+    "condition": "boot_night_shift",
+    "hint": "去启动区接好上层维护线盒，再到大厅左梯下方的夜班煎台，看准火候出螯翻饼。"
+  },
+  {
+    "id": "pirate_crab",
+    "name": "海盗小蟹",
+    "price": 0,
+    "condition": "popup_sail_locker",
+    "hint": "从弹窗大厅左梯上到缓存夹层。用绞盘固定丝桥，跳上右边的旧帆台开箱。"
   }
 ]

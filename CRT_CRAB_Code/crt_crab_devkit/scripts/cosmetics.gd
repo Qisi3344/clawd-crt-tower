@@ -10,8 +10,16 @@ static func catalog() -> Array:
 static func valid(id: String) -> bool:
 	return catalog().any(func(item): return item.id==id)
 
+static func grant_earned(data: Dictionary) -> void:
+	for item in catalog():
+		var condition: String = item.condition
+		if condition in ["default","purchase"] or data.wardrobe.owned.has(item.id): continue
+		if data.flags.get(condition,false) or data.collected.has(condition):
+			data.wardrobe.owned.append(item.id)
+
 static func frame(id: String, row: int, index: int = 0) -> AtlasTexture:
 	var result := AtlasTexture.new()
 	result.atlas = load("res://assets/pixel/skins/"+(id if valid(id) else "classic_orange")+".png")
-	result.region = Rect2(index%8*32,row*32,32,32)
+	var size := result.atlas.get_size()/Vector2(8,6)
+	result.region = Rect2(Vector2(index%8,row)*size,size)
 	return result

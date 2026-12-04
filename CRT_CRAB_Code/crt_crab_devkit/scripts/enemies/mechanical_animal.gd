@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	stun=maxf(0,stun-delta)
 	# A hit interrupts the wind-up instead of letting a stunned animal fire or dive.
 	# Owl's landing recovery owns its timer and must continue to return to its perch.
-	if stun>0 and not (species=="owl" and phase=="stunned"):
+	if stun>0 and phase!="landed":
 		phase="stunned";velocity.x=0;queue_redraw();return
 	time+=delta;phase_time+=delta
 	match species:
@@ -48,8 +48,10 @@ func _physics_process(delta: float) -> void:
 		"spider": _spider(delta)
 		"beaver": _beaver(delta)
 		"eel": _eel(delta)
+		"spool": _spool(delta)
+		"echo_bat": _echo_bat()
 	if position.y>system.world.world_size.y+20: position=origin;velocity=Vector2.ZERO
-	if stun<=0 and position.distance_to(system.world.player.position-Vector2(0,8))<17 and (species!="eel" or not system.world.flags.get("signal_water_safe",false)): system.world.player.take_damage()
+	if stun<=0 and phase!="landed" and position.distance_to(system.world.player.position-Vector2(0,8))<17 and (species!="eel" or not system.world.flags.get("signal_water_safe",false)) and (species!="spool" or phase=="roll"): system.world.player.take_damage()
 	queue_redraw()
 
 func _moth(_delta: float) -> void:
@@ -78,17 +80,66 @@ func _ground(delta: float) -> void:
 	if position.x<origin.x-distance: facing=1
 	if position.x>origin.x+distance: facing=-1
 
+func _spool(delta: float) -> void:
+	var offset := system.world.player.position-position
+	velocity.y=minf(velocity.y+580*delta,320)
+	velocity.x=0
+	match phase:
+		"cue":
+			if phase_time>=.7:
+				phase="roll"
+				phase_time=0
+		"roll":
+			velocity.x=facing*146
+		"recover","stunned":
+			if phase_time>=1.15: phase="patrol"
+		_:
+			if absf(offset.y)<20 and absf(offset.x)<80:
+				facing=1 if offset.x>=0 else -1
+				phase="cue"
+				phase_time=0
+			else:
+				velocity.x=clampf(origin.x-position.x,-20,20)
+	move_and_slide()
+	if phase=="roll" and (system.spool_impact(str(entry.case_id),position) or is_on_wall() or phase_time>1.05 or absf(position.x-origin.x)>108):
+		phase="recover"
+		phase_time=0
+
+func _echo_bat() -> void:
+	position=origin+Vector2(0,roundf(sin(time*3)*2))
+	var offset := system.world.player.position-position
+	match phase:
+		"cue","echo":
+			var first := phase=="cue"
+			if phase_time<(.82 if first else .38): return
+			system.shoot(position+Vector2(facing*10,0),Vector2(facing,0))
+			phase="echo" if first else "recover"
+			phase_time=0
+		"recover","stunned":
+			if phase_time>1.4: phase="patrol"
+		_:
+			if absf(offset.x)<85 and absf(offset.y)<23:
+				facing=1 if offset.x>=0 else -1
+				phase="cue"
+				phase_time=0
+
 func _flea(delta: float) -> void:
 	var cycle:=fmod(time,1.4)
 	phase="cue" if cycle<.35 else "patrol"
-	if cycle>=.35 and fmod(time-delta,1.4)<.35 and is_on_floor(): velocity=Vector2(facing*40,-165)
+	if is_on_floor():
+		velocity.x=0
+		if cycle>=.35 and fmod(time-delta,1.4)<.35:
+			if absf(position.x-origin.x)>=20: facing=-int(signf(position.x-origin.x))
+			velocity=Vector2(facing*40,-165)
 	velocity.y=minf(velocity.y+580*delta,320)
 	move_and_slide()
-	if is_on_wall() or absf(position.x-origin.x)>40: facing*=-1
+	if is_on_wall(): facing=int(signf(get_wall_normal().x))
 
 func _spider(_delta: float) -> void:
-	position=origin+Vector2(sin(time*.7)*38,0)
-	phase="weave" if fmod(time,4)<2 and stun<=0 else "patrol"
+	var cycle:=fmod(time,4)
+	# Stop over the bridge to weave, then patrol away and back to its anchor.
+	position=origin-Vector2(38*sin(PI*clampf((cycle-1.65)/2.35,0,1)),0)
+	phase="weave" if cycle<1.65 and stun<=0 else "patrol"
 	if phase=="weave" and absf(system.world.player.position.x-position.x)<7 and system.world.player.position.y>position.y and system.world.player.position.y<position.y+100:
 		system.world.player.velocity.x*=.55
 
@@ -124,6 +175,9 @@ func _bee(_delta: float) -> void:
 func _owl(delta: float) -> void:
 	if phase=="patrol":
 		position=origin+Vector2(sin(time)*40,0)
+		if entry.get("watch_area",system.world.current_area)!=system.world.current_area:
+			phase_time=0
+			return
 		if phase_time>1.6:
 			phase="cue";phase_time=0;aim=system.world.player.position-Vector2(0,6)
 	elif phase=="cue":
@@ -131,19 +185,28 @@ func _owl(delta: float) -> void:
 	elif phase=="dive":
 		position=position.move_toward(aim,170*delta)
 		if position.distance_to(aim)<4:
-			system.owl_impact(position);phase="stunned";phase_time=0;stun=1.0
+			system.owl_impact(position);phase="landed";phase_time=0
 	else:
 		if phase_time>1.1:
+			phase="return"
 			position=position.move_toward(origin,80*delta)
 			if position.distance_to(origin)<3: phase="patrol";phase_time=0
 
 func hit(crushed: bool = false) -> void:
 	if defeated or (stun>0 and not crushed): return
+	if species=="spool" and not crushed and phase not in ["recover","stunned"]:
+		facing=system.world.player.facing
+		phase="roll"
+		phase_time=0
+		system.world.sound_requested.emit("hit")
+		system.world.learning_event.emit("attack")
+		return
 	if species=="snail" and not crushed and (system.world.player.position.x-position.x)*facing>0:
 		stun=.2;system.world.sound_requested.emit("hit");return
 	health-=3 if crushed else 1
 	if not crushed: system.world.learning_event.emit("attack")
 	stun=.35
+	if species in ["spool","echo_bat"]: phase_time=0
 	if species=="moth" and not crushed:
 		time=0;phase_time=0;phase="cue"
 	system.world.sound_requested.emit("hit")
@@ -156,9 +219,39 @@ func hit(crushed: bool = false) -> void:
 func _draw() -> void:
 	var ink:=Color("1b2032");var metal:=Color("a6b6b4");var green:=Color("54cfc3");var gold:=Color("efcd79")
 	var lit:=Color("f5d889") if phase=="cue" else green
-	if stun>0: modulate=Color("ffe1bd")
+	if stun>0 or phase=="landed": modulate=Color("ffe1bd")
 	else: modulate=Color.WHITE
 	match species:
+		"spool":
+			draw_set_transform(Vector2.ZERO,0,Vector2(facing,1))
+			var shell := Vector2(-2,-12)
+			for x in [-9,0,6]:
+				draw_polyline(PackedVector2Array([Vector2(x,-6),Vector2(x+3,-4),Vector2(x+1,-1)]),metal,2)
+			draw_circle(shell,10,ink)
+			draw_circle(shell,8,Color("af7754"))
+			draw_arc(shell,6,0,TAU,16,gold,2)
+			var spin := time*(13 if phase=="roll" else 3)
+			draw_line(shell,shell+Vector2.from_angle(spin)*6,ink,2)
+			draw_rect(Rect2(5,-9,7,5),ink)
+			draw_rect(Rect2(8,-9,3,2),gold if phase=="cue" else green)
+			if phase=="cue":
+				for x in [14,21]:
+					draw_polyline(PackedVector2Array([Vector2(x,-12),Vector2(x+4,-9),Vector2(x,-6)]),gold,2)
+			if phase=="roll": draw_line(Vector2(-18,-5),Vector2(-11,-5),gold,2)
+		"echo_bat":
+			draw_set_transform(Vector2.ZERO,0,Vector2(facing,1))
+			var lift:=roundf(sin(time*8)*3)
+			for side in [-1,1]:
+				var wing:=PackedVector2Array([Vector2(side*3,0),Vector2(side*19,-8+lift),Vector2(side*15,3+lift),Vector2(side*9,1),Vector2(side*5,6)])
+				draw_colored_polygon(wing,Color("746d9c"))
+				draw_line(wing[0],wing[1],Color("b5a1cc"),1)
+			draw_rect(Rect2(-5,-5,11,11),ink)
+			draw_rect(Rect2(-4,-8,2,4),metal)
+			draw_rect(Rect2(2,-8,2,4),metal)
+			draw_rect(Rect2(1,-2,4,3),gold if phase=="cue" else green)
+			if phase in ["cue","echo"]:
+				for radius in [7,12]:
+					draw_arc(Vector2(5,0),radius,-.7,.7,8,gold if phase=="cue" else green,1)
 		"moth":
 			for side in [-1,1]:
 				var flap: float=absf(sin(time*7))*3
@@ -192,7 +285,16 @@ func _draw() -> void:
 			for x in [-7,7]:
 				draw_circle(Vector2(x,-12),7,ink);draw_circle(Vector2(x,-12),4,lit);draw_rect(Rect2(x-1,-14,2,4),ink)
 			draw_colored_polygon(PackedVector2Array([Vector2(-3,-6),Vector2(3,-6),Vector2(0,-1)]),gold)
-			if phase=="cue": draw_line(Vector2(0,0),aim-position,Color("ef8b9f99"),1)
+			if phase=="cue":
+				var target:=(aim-position).round()
+				draw_line(Vector2.ZERO,target,ink,3)
+				draw_line(Vector2.ZERO,target,Color("ef8b9f"),1)
+				for x in [-1,1]:
+					for y in [-1,1]:
+						var tip:=target+Vector2(x*10,y*9)
+						var bracket:=PackedVector2Array([tip-Vector2(x*4,0),tip,tip-Vector2(0,y*4)])
+						draw_polyline(bracket,ink,3)
+						draw_polyline(bracket,gold,1)
 		"flea":
 			var crouch:float=3 if phase=="cue" else 0
 			draw_rect(Rect2(-7,-15+crouch,14,9),Color("8a91af"))

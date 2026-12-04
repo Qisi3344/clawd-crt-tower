@@ -144,6 +144,7 @@ func _ready() -> void:
 			var script_path:="res://tests/story_qa.gd" if "--story-qa" in OS.get_cmdline_user_args() else "res://tests/stage2_qa.gd"
 			if "--controls-qa" in OS.get_cmdline_user_args(): script_path="res://tests/controls_qa.gd"
 			if "--skins-qa" in OS.get_cmdline_user_args(): script_path="res://tests/skin_drafts_qa.gd"
+			if "--workshop-qa" in OS.get_cmdline_user_args(): script_path="res://tests/workshop_qa.gd"
 			harness.set_script(load(script_path))
 			add_child(harness)
 
@@ -434,6 +435,7 @@ func _load_world(id: String, spawn_id: String = "", requested_room: String = "")
 	world._snap_camera(true)
 	world.puzzle_requested.connect(_open_field_puzzle)
 	world.message.connect(hud.show_message)
+	world.puzzle_feedback.connect(func(text: String): hud.show_message(text,80))
 	world.prompt_changed.connect(hud.set_prompt)
 	world.learning_event.connect(tutorial.observe)
 	world.travel_requested.connect(_travel)
@@ -733,7 +735,7 @@ func _control_state() -> void:
 	if is_instance_valid(touch_controls): touch_controls.refresh()
 
 func _progress() -> void:
-	if save.data.collected.has("archive_hidden") and not save.data.wardrobe.owned.has("glitch_crab"): save.data.wardrobe.owned.append("glitch_crab")
+	Cosmetics.grant_earned(save.data)
 	WorldProgress.synchronize(save.data,manifest)
 	hud.update_progress(active_id,save.data)
 	for device in devices:
@@ -757,16 +759,30 @@ func _progress() -> void:
 func _checkpoint() -> bool:
 	if story_active: return true
 	if in_menu or not is_instance_valid(world): return true
+	_record_world()
+	if not save.write():
+		hud.show_message("进度未能写入磁盘，请检查存储空间。")
+		return false
+	return true
+
+func _record_world() -> void:
 	save.data.started = true
 	save.data.active = active_id
 	save.data.computer_id = manifest[active_id].computer_id
 	save.data.level_id = manifest[active_id].level_id
 	save.data.health = world.player.health
 	save.data.worlds[world.level_id] = world.snapshot()
-	if not save.write():
-		hud.show_message("进度未能写入磁盘，请检查存储空间。")
-		return false
-	return true
+
+func equip_in_field(id: String) -> void:
+	if in_menu or not hud.paused or hud.pause_page_id!="wardrobe" or not is_instance_valid(world): return
+	_record_world()
+	if not save.equip(id):
+		hud.show_detail("换装未保存，已保留原服装。请检查存储空间再试。")
+		return
+	# SaveStore commits a deep copy. Keep subsequent live puzzle changes in the new flag dictionary.
+	world.flags=save.data.flags
+	world.session=save.data
+	hud.set_paused(false)
 
 func _device(id: String) -> MonitorDevice:
 	for device in devices:

@@ -83,6 +83,13 @@
       944,
       16,
       true
+    ],
+    [
+      64,
+      152,
+      324,
+      16,
+      true
     ]
   ],
   "ladders": [
@@ -384,6 +391,34 @@
         "recycle_heavy_supported"
       ],
       "hint": "先吸持钢块，再释放落到压板；可停压机保安全，无须击败全部动物。"
+    },
+    {
+      "id": "workwear_case",
+      "outfit_station": true,
+      "type": "spool_case",
+      "position": [
+        275,
+        152
+      ],
+      "flag": "recycle_spool_released",
+      "approach_signs": [
+        {
+          "position": [
+            98,
+            386
+          ],
+          "direction": "up",
+          "label": "半层 · 卷盘工位"
+        },
+        {
+          "position": [
+            94,
+            118
+          ],
+          "direction": "right",
+          "label": "卷盘工位"
+        }
+      ]
     }
   ],
   "animals": [
@@ -408,6 +443,16 @@
       "range": 32,
       "breaks": "scrap_tunnel",
       "legacy_room": "tunnel"
+    },
+    {
+      "id": "hoist_spool",
+      "species": "spool",
+      "position": [
+        200,
+        152
+      ],
+      "health": 2,
+      "case_id": "workwear_case"
     }
   ],
   "signs": [
@@ -722,6 +767,16 @@
   ],
   "tutorial_zones": [
     {
+      "id": "spool_case",
+      "rect": [
+        66,
+        140,
+        29,
+        27
+      ],
+      "hint": "卷盘工位在右边 · 松开上攀，向右下梯"
+    },
+    {
       "id": "conveyor",
       "rect": [
         48,
@@ -737,6 +792,15 @@
         600,
         100,
         110
+      ]
+    },
+    {
+      "id": "spool_case",
+      "rect": [
+        80,
+        118,
+        168,
+        44
       ]
     }
   ],

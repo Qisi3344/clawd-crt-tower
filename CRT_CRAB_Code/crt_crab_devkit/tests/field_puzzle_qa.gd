@@ -13,11 +13,14 @@ func touch_board(panel, cell: int, phase: String) -> void:
 
 func _run() -> void:
 	await frames(20)
+	game.save.path="user://qa-field-%d.json"%OS.get_process_id()
+	game.save.enabled=true
 	get_tree().root.size = Vector2i(960,540)
 	var bug: DataBug = game.world.enemies[0]
 	var start := bug.position
 	await frames(30)
 	check("boot patrol moves on the far side of the pressure door",bug.position.distance_to(start)>4 and bug.position.x>400)
+	await visit_cold_stove()
 	await walk_to(80)
 	await press("move_up",155)
 	await press("move_left", 40)
@@ -49,10 +52,103 @@ func _run() -> void:
 	game.change_profile("keyboard")
 	await walk_to(25)
 	check("upper service cache pays exactly once",game.save.data.pickups.count("boot_service_crystal")==1)
+	await cook_and_try_spatula()
 	if not failed: await archive_route()
 	if not failed: await popup_route()
 	if not failed: await enemy_and_assist_checks()
 	finish()
+
+func visit_cold_stove() -> void:
+	await walk_to(112)
+	await press("move_down",245)
+	await walk_to(197)
+	await press("interact")
+	check("cold griddle directs player to upper service wiring",game.world.current_area=="lower" and game.hud.toast_label.text.contains("煎台没电"))
+	var flea:MechanicalAnimal=game.world.mechanisms.animals[0]
+	var min_x:=flea.position.x
+	var max_x:=min_x
+	var highest:=flea.position.y
+	for i in 360:
+		await frames(1)
+		min_x=minf(min_x,flea.position.x)
+		max_x=maxf(max_x,flea.position.x)
+		highest=minf(highest,flea.position.y)
+	check("flea hops in its own service bay and keeps the stove approach clear",min_x>=flea.origin.x-44 and max_x<=flea.origin.x+44 and highest<flea.origin.y-15 and max_x-min_x>20)
+	await press("attack")
+	check("claw cannot cook before power",not game.save.data.flags.get("boot_night_shift",false) and not game.save.data.wardrobe.owned.has("chef_crab"))
+	await walk_to(112)
+	await press("move_up",245)
+
+func cook_and_try_spatula() -> void:
+	await walk_to(80)
+	await press("move_down",164)
+	await walk_to(112)
+	await press("move_down",245)
+	await walk_to(196)
+	var system: ChapterMechanics=game.world.mechanisms
+	for i in 220:
+		if system.griddle_needle()<4: break
+		await frames(1)
+	await press("attack")
+	check("early flip leaves suit locked and gives a retry cue",not game.save.data.flags.get("boot_night_shift",false) and game.hud.toast_label.text.contains("框内"))
+	await frames(23)
+	game.change_profile("touch")
+	await frames(3)
+	for i in 220:
+		if system.griddle_needle()>=19: break
+		await frames(1)
+	if visual: await griddle_shot("ready")
+	for down in [true,false]:
+		var event:=InputEventScreenTouch.new()
+		event.index=6
+		event.position=game.touch_controls.centers().attack
+		event.pressed=down
+		get_viewport().push_input(event,true)
+		await frames(2)
+	check("timed touch claw serves pancake and grants chef once",game.save.data.flags.get("boot_night_shift",false) and game.save.data.wardrobe.owned.count("chef_crab")==1 and game.hud.toast_label.text.contains("厨师小蟹"))
+	if visual: await griddle_shot("served")
+	game.change_profile("keyboard")
+	await frames(23)
+	game.hud.set_paused(true)
+	game.hud.show_pause_page("wardrobe")
+	var chef_button: Button
+	for button in game.hud.pause_panel.find_children("*","Button",true,false):
+		if button.is_visible_in_tree() and button.text=="厨师小蟹": chef_button=button
+	check("earned chef appears in the pause wardrobe",is_instance_valid(chef_button))
+	if not chef_button: return
+	chef_button.pressed.emit()
+	await frames(3)
+	var disk:=SaveStore.new()
+	disk.path=game.save.path
+	disk.load_progress()
+	check("equipping in place saves chef and cooking progress together",game.world.enabled and disk.data.wardrobe.equipped=="chef_crab" and disk.data.flags.get("boot_night_shift",false))
+	await press("attack")
+	await press("reset_puzzle")
+	check("repeat flip and room reset preserve one suit and leave main chest optional",game.save.data.wardrobe.owned.count("chef_crab")==1 and not game.save.data.collected.has("boot_access"))
+	await walk_to(233)
+	await press("attack")
+	check("chef can break the marked crate between stove and service bay",game.world.state.broken.has("boot_lower_crate"))
+	await walk_to(297)
+	for i in 230:
+		var flea:MechanicalAnimal=game.world.mechanisms.animals[0]
+		if flea.position.distance_to(game.world.player.position)<27 and flea.position.x>=game.world.player.position.x: break
+		await frames(1)
+	if visual: await griddle_shot("flea")
+	Input.action_press("attack")
+	var poses:Array[int]=[]
+	for i in 16:
+		await frames(1)
+		var texture:AtlasTexture=game.world.player.sprite.texture
+		if texture.atlas.resource_path.ends_with("/chef_crab.png") and roundi(texture.region.position.y/texture.region.size.y)==3:
+			var pose:=roundi(texture.region.position.x/texture.region.size.x)
+			if not poses.has(pose): poses.append(pose)
+	Input.action_release("attack")
+	check("spatula plays eight poses and hits the optional lower-bay flea",poses==[0,1,2,3,4,5,6,7] and game.world.state.defeated.has("boot_capacitor_flea"))
+
+func griddle_shot(label: String) -> void:
+	await get_tree().process_frame
+	RenderingServer.force_draw()
+	game.viewport.get_texture().get_image().save_png("res://artifacts/boot-griddle-"+label+".png")
 
 func enter_chapter(id: String) -> bool:
 	# Each optional route begins at its normal entrance; chapter transfers are covered by exploration_qa.
@@ -107,6 +203,7 @@ func archive_route() -> void:
 	await walk_to(166)
 	await press("interact")
 	check("cabinet directs player to the missing receipt",game.field_puzzle==null and game.hud.toast_label.text.contains("回执"))
+	check("cabinet suit stays locked before the receipt",not game.save.data.wardrobe.owned.has("academy_crab"))
 	await walk_to(205)
 	Input.action_press("move_right")
 	await press("jump",48)
@@ -135,11 +232,14 @@ func archive_route() -> void:
 	if not is_instance_valid(panel): return
 	if visual: await capture("field-cabinet")
 	click_cell(panel,3)
-	check("wrong code keeps the cabinet locked",not game.save.data.flags.get("archive_cabinet_open",false))
+	check("wrong code keeps the cabinet and outfit locked",not game.save.data.flags.get("archive_cabinet_open",false) and not game.save.data.wardrobe.owned.has("academy_crab"))
 	for i in 3:
 		for n in [4,7,2][i]: click_cell(panel,i)
 	click_cell(panel,3)
 	await frames(3)
+	check("opening the cabinet grants and names the academy outfit",game.save.data.wardrobe.owned.count("academy_crab")==1 and game.hud.toast_label.text.contains("魔法学院"))
+	await press("interact")
+	check("reopening the cabinet grants no second copy",game.field_puzzle==null and game.save.data.wardrobe.owned.count("academy_crab")==1)
 	await walk_to(194)
 	check("code assembled from receipt and shelf number releases a single pickup",game.save.data.pickups.count("archive_cabinet_crystal")==1)
 
@@ -217,5 +317,6 @@ func has_nearby_shot(moth: MechanicalAnimal) -> bool:
 	return false
 
 func finish() -> void:
+	DirAccess.remove_absolute(game.save.path)
 	get_tree().quit(1 if failed else 0)
 

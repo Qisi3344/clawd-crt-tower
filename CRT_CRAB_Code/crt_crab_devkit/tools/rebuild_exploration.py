@@ -240,6 +240,9 @@ connect(error,'outer_piston','foyer','piston',[496,448],'→ 活塞故障线','e
 connect(error,'diagnostic_ladder','piston','diagnostic',[976,448],'↑ 核心诊断站')
 connect(error,'core_entry','east','boss',[688,688],'← 核心 A → B → C','error_diagnostic_cleared')
 connect(error,'a_loop','boss','west',[336,688],'← A 返回前厅','error_node_a')
+error['connections'][-1]['return_ladder'] = [80,688]
+connect(error,'west_ladder','west','foyer',[80,688],'↑ 蓝屏前厅')
+error['connections'][-1]['map_symbol'] = 'ladder'
 connect(error,'outer_ladder','foyer','observation',[80,448],'↑ 核心观察环')
 connect(error,'b_loop','observation','diagnostic',[496,64],'→ B 上层回环','error_node_b')
 
@@ -247,6 +250,8 @@ for name, d in [('boot',boot),('archive',archive),('popup',popup),('recycle',rec
     # Nearby fork directions share one board rather than drawing over one another.
     boards=[]
     for c in d['connections']:
+        if 'return_ladder' in c or c.get('map_symbol') == 'ladder':
+            continue  # The powered return-line panel includes the ladder and gate signs.
         x,y=c['position']
         board=next((b for b in boards if abs(b[0]-x)<150 and abs(b[1]-y)<32),None)
         if board is None:

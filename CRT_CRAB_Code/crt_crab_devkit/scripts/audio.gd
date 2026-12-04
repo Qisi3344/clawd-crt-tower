@@ -39,7 +39,7 @@ func _ready() -> void:
 		voice.volume_db = -19+linear_to_db(maxf(sfx_volume,0.0001))
 		add_child(voice)
 		voices.append(voice)
-	var pitches := {"attack":170.0,"hurt":90.0,"hit":330.0,"unlock":740.0,"travel":490.0,"start":600.0,"select":420.0,"purchase":850.0,"error":110.0,"transfer_exit":620.0,"transfer_link":490.0,"transfer_enter":880.0}
+	var pitches := {"attack":170.0,"horn":392.0,"hurt":90.0,"hit":330.0,"unlock":740.0,"travel":490.0,"start":600.0,"select":420.0,"purchase":850.0,"error":110.0,"transfer_exit":620.0,"transfer_link":490.0,"transfer_enter":880.0}
 	for key in pitches:
 		var samples := PackedByteArray()
 		var length := 0.17 if key != "unlock" else 0.36
@@ -47,6 +47,10 @@ func _ready() -> void:
 			var t: float = float(i)/22050
 			var frequency: float = pitches[key] * (1.0+t*1.8 if key in ["unlock","travel"] else 1.0-t*1.6)
 			var value := int(sin(TAU*frequency*t)*pow(1-t/length,2)*18000)
+			if key=="horn":
+				var phase:float=TAU*pitches[key]*t
+				var brass:float=(sin(phase)+.4*sin(phase*2)+.2*sin(phase*3))/1.6
+				value=int(brass*minf(t/.014,1)*pow(1-t/length,1.4)*18000)
 			samples.append(value & 255)
 			samples.append((value >> 8) & 255)
 		var stream := AudioStreamWAV.new()

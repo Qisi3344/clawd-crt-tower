@@ -125,6 +125,13 @@
       960,
       16,
       true
+    ],
+    [
+      278,
+      177,
+      94,
+      12,
+      true
     ]
   ],
   "ladders": [
@@ -274,6 +281,7 @@
     {
       "id": "owl_panel",
       "type": "break_panel",
+      "label": "装甲板",
       "position": [
         256,
         448
@@ -371,6 +379,8 @@
     },
     {
       "id": "owl_precision_panel",
+      "outfit_station": true,
+      "success": "精准命中！获得玩家一号小蟹 · 暂停后可更换服装",
       "type": "break_panel",
       "position": [
         304,
@@ -378,6 +388,53 @@
       ],
       "flag": "error_owl_precision",
       "impact_only": true
+    },
+    {
+      "id": "booth_mirror",
+      "type": "reflector",
+      "position": [
+        240,
+        164
+      ],
+      "control": [
+        190,
+        208
+      ],
+      "label": "监听镜 · 调整回波方向"
+    },
+    {
+      "id": "master_tape",
+      "outfit_station": true,
+      "type": "receiver",
+      "position": [
+        240,
+        193
+      ],
+      "control": [
+        242,
+        208
+      ],
+      "reflector": "booth_mirror",
+      "flag": "error_master_tape",
+      "required_hits": 2,
+      "success": "双轨母带已修复！获得音乐小蟹 · 暂停后可更换服装"
+    },
+    {
+      "id": "booth_emitter",
+      "type": "pulse",
+      "position": [
+        300,
+        208
+      ],
+      "emitter": [
+        322,
+        164
+      ],
+      "direction": [
+        -1,
+        0
+      ],
+      "label": "试音键 · 发出一声测试音"
     }
   ],
   "animals": [
@@ -389,7 +446,17 @@
         320
       ],
       "health": 4,
-      "legacy_room": "foyer"
+      "legacy_room": "foyer",
+      "watch_area": "foyer"
+    },
+    {
+      "id": "booth_echo_bat",
+      "species": "echo_bat",
+      "position": [
+        335,
+        164
+      ],
+      "health": 2
     }
   ],
   "signs": [
@@ -409,11 +476,6 @@
       "← 核心 A → B → C"
     ],
     [
-      298,
-      658,
-      "← A 返回前厅"
-    ],
-    [
       42,
       418,
       "↑ 核心观察环"
@@ -424,14 +486,9 @@
       "→ B 上层回环"
     ],
     [
-      112,
-      410,
-      "站到装甲板附近吸引俯冲，出现瞄准线后移开"
-    ],
-    [
-      270,
-      388,
-      "装甲靶：诱导俯冲 / 可选"
+      87,
+      177,
+      "→ 回声母带室"
     ]
   ],
   "size": [
@@ -642,7 +699,18 @@
         688
       ],
       "label": "← A 返回前厅",
+      "return_ladder": [80, 688],
       "requires": "error_node_a",
+      "bidirectional": true
+    },
+    {
+      "id": "west_ladder",
+      "from": "west",
+      "to": "foyer",
+      "position": [80, 688],
+      "label": "↑ 蓝屏前厅",
+      "map_symbol": "ladder",
+      "requires": "",
       "bidirectional": true
     },
     {
